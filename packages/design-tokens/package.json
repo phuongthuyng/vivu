@@ -1,0 +1,13 @@
+{
+  "name": "@vivu/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Vivu design tokens (color, spacing and radius).",
+  "exports": {
+    ".": "./src/tokens.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "devDependencies": { "typescript": "^5" }
+}

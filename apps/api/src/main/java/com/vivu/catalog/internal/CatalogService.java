@@ -9,6 +9,7 @@ import com.vivu.inventory.InventoryApi;
 import com.vivu.inventory.InventoryApi.Quote;
 import com.vivu.shared.error.ApiException;
 import com.vivu.shared.time.StayDates;
+import java.text.Collator;
 import java.text.Normalizer;
 import java.util.Comparator;
 import java.util.List;
@@ -40,7 +41,10 @@ class CatalogService implements CatalogApi {
     }
 
     List<CatalogDtos.CityResponse> cities() {
-        return cities.findAllByOrderByNameAsc().stream()
+        // Vietnamese collation: "Đà Lạt" sorts with D, not after Z as the database's byte order would put it.
+        Collator vi = Collator.getInstance(Locale.of("vi", "VN"));
+        return cities.findAll().stream()
+                .sorted(Comparator.comparing(City::getName, vi))
                 .map(c -> new CatalogDtos.CityResponse(c.getSlug(), c.getName(), c.getRegion())).toList();
     }
 
