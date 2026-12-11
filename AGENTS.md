@@ -14,8 +14,8 @@ would use**. See `docs/adr/0004-simulated-suppliers.md`.
 |---|---|
 | `apps/api` | Java 21 · Spring Boot 4 · Spring Modulith modular monolith (the backend) |
 | `apps/web` | Next.js customer website (SSR for SEO pages) |
-| `apps/backoffice` | React + Vite SPA: partner Extranet and Admin console |
-| `apps/mobile` | Expo / React Native customer app |
+| `apps/backoffice` | *(planned, M3)* React + Vite SPA: partner Extranet and Admin console |
+| `apps/mobile` | *(planned, M4)* Expo / React Native customer app |
 | `packages/*` | Shared TypeScript packages (design tokens, generated API client) |
 | `docs/` | Architecture, ADRs, domain docs, roadmap |
 | `compose.yaml` | Local Postgres, Redis, Mailpit (+ the API with `--profile app`) |

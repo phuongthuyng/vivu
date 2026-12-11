@@ -1,0 +1,33 @@
+/* Tailwind v4 theme generated from the Vivu design tokens (keep in sync with tokens.ts). */
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F1F3F5;
+  --color-brand: #00988F;
+  --color-brand-strong: #00756E;
+  --color-brand-subtle: #E6F5F4;
+  --color-accent: #FF7A1A;
+  --color-accent-subtle: #FFF4EC;
+  --color-success-subtle: #E8F6EF;
+  --color-danger-subtle: #FDECEC;
+
+  --color-ink: #121417;
+  --color-ink-secondary: #5F6770;
+  --color-ink-tertiary: #9AA1A9;
+  --color-ink-brand: #00807A;
+  --color-ink-accent: #E8620A;
+  --color-ink-success: #12805C;
+  --color-ink-danger: #D64545;
+
+  --color-line: #E3E6EA;
+  --color-line-strong: #C9CED4;
+  --color-rating: #F5A524;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+
+  --shadow-card: 0 1px 2px rgb(18 20 23 / 0.04), 0 4px 12px rgb(18 20 23 / 0.06);
+  --shadow-raised: 0 8px 24px rgb(18 20 23 / 0.10);
+}

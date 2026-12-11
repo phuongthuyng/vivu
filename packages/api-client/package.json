@@ -1,0 +1,21 @@
+{
+  "name": "@vivu/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed client for the Vivu API, generated from its OpenAPI spec.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "fetch-spec": "node scripts/fetch-spec.mjs",
+    "generate": "node scripts/fetch-spec.mjs && openapi-typescript openapi.json -o src/schema.d.ts",
+    "generate:offline": "openapi-typescript openapi.json -o src/schema.d.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.10.0",
+    "typescript": "^5"
+  }
+}
