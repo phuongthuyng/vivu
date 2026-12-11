@@ -1,0 +1,49 @@
+# Local infrastructure. `docker compose up -d` then run the API with the "dev" profile.
+# `docker compose --profile app up -d --build` also builds and runs the API container.
+name: vivu
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: vivu
+      POSTGRES_USER: vivu
+      POSTGRES_PASSWORD: vivu
+    ports: ["${POSTGRES_PORT:-5442}:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vivu -d vivu"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["${REDIS_PORT:-6389}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  mailpit:
+    # Catches every e-mail the API sends. Inbox UI: http://localhost:8035
+    image: axllent/mailpit:latest
+    ports: ["${MAIL_SMTP_PORT:-1035}:1025", "${MAIL_UI_PORT:-8035}:8025"]
+
+  api:
+    profiles: ["app"]
+    build: ./apps/api
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/vivu
+      REDIS_HOST: redis
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      REDIS_PORT: 6379
+      PUBLIC_BASE_URL: http://localhost:8080
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
