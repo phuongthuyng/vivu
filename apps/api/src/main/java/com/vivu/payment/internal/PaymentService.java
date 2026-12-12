@@ -52,7 +52,7 @@ class PaymentService implements PaymentApi {
             throw ApiException.badRequest("PAYMENT_METHOD_UNAVAILABLE", "Phương thức thanh toán chưa được bật");
         }
         requireSafeReturnUrl(req.returnUrl());
-        Payment payment = payments.save(new Payment(req.referenceId(), req.referenceCode(), req.amount(),
+        Payment payment = payments.save(new Payment(req.product(), req.referenceId(), req.referenceCode(), req.amount(),
                 req.method(), req.returnUrl(), clock.instant()));
         log.info("Payment {} created for {} ({} VND via {})", payment.getId(), req.referenceCode(), req.amount(), req.method());
         return new PaymentSession(payment.getId(), req.method(), gateway.checkoutUrl(payment, req.clientIp()));
@@ -87,11 +87,12 @@ class PaymentService implements PaymentApi {
         if (callback.success()) {
             payment.markSucceeded(callback.providerTxnId(), clock.instant());
             // Published inside the transaction; Spring Modulith stores it (outbox) and delivers after commit.
-            events.publishEvent(new PaymentSucceeded(payment.getId(), payment.getReferenceId(), payment.getAmount(),
+            events.publishEvent(new PaymentSucceeded(payment.getId(), payment.getProduct(), payment.getReferenceId(), payment.getAmount(),
                     method, clock.instant()));
         } else {
             payment.markFailed(callback.failureReason());
-            events.publishEvent(new PaymentFailed(payment.getId(), payment.getReferenceId(), callback.failureReason()));
+            events.publishEvent(new PaymentFailed(payment.getId(), payment.getProduct(), payment.getReferenceId(),
+                    callback.failureReason()));
         }
         return CallbackOutcome.PROCESSED;
     }

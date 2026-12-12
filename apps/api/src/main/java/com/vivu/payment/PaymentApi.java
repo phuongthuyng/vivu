@@ -11,8 +11,8 @@ public interface PaymentApi {
     /** Refunds {@code amount} of the successful payment for this reference (no-op if amount is 0). */
     void refund(UUID referenceId, long amount, String reason);
 
-    record PaymentRequest(UUID referenceId, String referenceCode, long amount, PaymentMethod method,
-                          String returnUrl, String clientIp) {
+    record PaymentRequest(ProductType product, UUID referenceId, String referenceCode, long amount,
+                          PaymentMethod method, String returnUrl, String clientIp) {
     }
 
     record PaymentSession(UUID paymentId, PaymentMethod method, String redirectUrl) {

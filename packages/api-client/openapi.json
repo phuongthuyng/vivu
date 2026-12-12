@@ -103,6 +103,139 @@
         }
       }
     },
+    "/api/v1/transport/orders": {
+      "get": {
+        "tags": [
+          "Bus & train"
+        ],
+        "operationId": "mine",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Bus & train"
+        ],
+        "summary": "Hold seats for 10 minutes and create a ticket order (Idempotency-Key required)",
+        "operationId": "create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transport/orders/{code}/payments": {
+      "post": {
+        "tags": [
+          "Bus & train"
+        ],
+        "operationId": "pay",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transport/orders/{code}/cancel": {
+      "post": {
+        "tags": [
+          "Bus & train"
+        ],
+        "summary": "Cancel: free before payment; 90% refund until 24h before departure",
+        "operationId": "cancel",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/payments/webhooks/sandbox": {
       "post": {
         "tags": [
@@ -140,13 +273,147 @@
         }
       }
     },
+    "/api/v1/flights/orders": {
+      "get": {
+        "tags": [
+          "Flights"
+        ],
+        "operationId": "mine_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Flights"
+        ],
+        "summary": "Re-price, hold a PNR and create an order awaiting payment",
+        "description": "409 FARE_CHANGED (with newPricePerAdult) when the airline changed the price since search.",
+        "operationId": "create_1",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flights/orders/{code}/payments": {
+      "post": {
+        "tags": [
+          "Flights"
+        ],
+        "operationId": "pay_1",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartPaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flights/orders/{code}/cancel": {
+      "post": {
+        "tags": [
+          "Flights"
+        ],
+        "summary": "Cancel: SAVER non-refundable, FLEX minus 300.000đ/pax, BUSINESS full refund; until 3h before departure",
+        "operationId": "cancel_1",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/bookings": {
       "get": {
         "tags": [
           "Bookings"
         ],
         "summary": "My bookings, newest first",
-        "operationId": "mine",
+        "operationId": "mine_2",
         "parameters": [
           {
             "name": "page",
@@ -188,7 +455,7 @@
         ],
         "summary": "Hold rooms and create a booking awaiting payment",
         "description": "Requires an Idempotency-Key header; retries with the same key return the same booking.",
-        "operationId": "create",
+        "operationId": "create_2",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -229,7 +496,7 @@
           "Bookings"
         ],
         "summary": "Start a payment and get the provider checkout URL",
-        "operationId": "pay",
+        "operationId": "pay_2",
         "parameters": [
           {
             "name": "code",
@@ -270,7 +537,7 @@
           "Bookings"
         ],
         "summary": "Cancel; refund follows the free-cancellation policy",
-        "operationId": "cancel",
+        "operationId": "cancel_2",
         "parameters": [
           {
             "name": "code",
@@ -414,6 +681,155 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transport/trips": {
+      "get": {
+        "tags": [
+          "Bus & train"
+        ],
+        "summary": "Trips on a route and date with seats left and lowest price",
+        "operationId": "search",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BUS",
+                "TRAIN"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TripSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transport/trips/{id}": {
+      "get": {
+        "tags": [
+          "Bus & train"
+        ],
+        "summary": "Trip with its seat map (availability per seat)",
+        "operationId": "trip",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transport/routes": {
+      "get": {
+        "tags": [
+          "Bus & train"
+        ],
+        "summary": "Origin/destination pairs that have trips",
+        "operationId": "routes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Route"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transport/orders/{code}": {
+      "get": {
+        "tags": [
+          "Bus & train"
+        ],
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
                 }
               }
             }
@@ -616,13 +1032,127 @@
         }
       }
     },
+    "/api/v1/flights/search": {
+      "get": {
+        "tags": [
+          "Flights"
+        ],
+        "summary": "One-way offers for a date (supplier latency and transient errors are retried)",
+        "operationId": "search_1",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "adults",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Offer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flights/orders/{code}": {
+      "get": {
+        "tags": [
+          "Flights"
+        ],
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flights/airports": {
+      "get": {
+        "tags": [
+          "Flights"
+        ],
+        "operationId": "airports",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AirportResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/properties": {
       "get": {
         "tags": [
           "Catalog"
         ],
         "summary": "Search properties; with dates, only available ones are returned with live prices",
-        "operationId": "search",
+        "operationId": "search_2",
         "parameters": [
           {
             "name": "city",
@@ -816,7 +1346,7 @@
         "tags": [
           "Bookings"
         ],
-        "operationId": "get",
+        "operationId": "get_2",
         "parameters": [
           {
             "name": "code",
@@ -962,6 +1492,164 @@
           "from",
           "to"
         ]
+      },
+      "CreateOrderRequest": {
+        "type": "object",
+        "properties": {
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 6,
+            "minItems": 0
+          },
+          "passengerName": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 0
+          },
+          "passengerPhone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^0\\d{9}$"
+          },
+          "passengerEmail": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "passengerEmail",
+          "passengerName",
+          "passengerPhone",
+          "seats",
+          "tripId"
+        ]
+      },
+      "OrderResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BUS",
+              "TRAIN"
+            ]
+          },
+          "tripId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operatorName": {
+            "type": "string"
+          },
+          "tripCode": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "departsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arrivesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "passengerName": {
+            "type": "string"
+          },
+          "passengerPhone": {
+            "type": "string"
+          },
+          "passengerEmail": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "refundAmount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "StartPaymentRequest": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "VNPAY"
+            ]
+          },
+          "returnUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "method",
+          "returnUrl"
+        ]
+      },
+      "PaymentSessionResponse": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "VNPAY"
+            ]
+          },
+          "redirectUrl": {
+            "type": "string"
+          }
+        }
       },
       "CreateBookingRequest": {
         "type": "object",
@@ -1141,46 +1829,6 @@
           }
         }
       },
-      "StartPaymentRequest": {
-        "type": "object",
-        "properties": {
-          "method": {
-            "type": "string",
-            "enum": [
-              "SANDBOX",
-              "VNPAY"
-            ]
-          },
-          "returnUrl": {
-            "type": "string",
-            "maxLength": 500,
-            "minLength": 0
-          }
-        },
-        "required": [
-          "method",
-          "returnUrl"
-        ]
-      },
-      "PaymentSessionResponse": {
-        "type": "object",
-        "properties": {
-          "paymentId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "method": {
-            "type": "string",
-            "enum": [
-              "SANDBOX",
-              "VNPAY"
-            ]
-          },
-          "redirectUrl": {
-            "type": "string"
-          }
-        }
-      },
       "CancelRequest": {
         "type": "object",
         "properties": {
@@ -1296,6 +1944,133 @@
           "email",
           "password"
         ]
+      },
+      "TripSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BUS",
+              "TRAIN"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "operator": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "reviewCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vehicle": {
+            "type": "string"
+          },
+          "originCity": {
+            "type": "string"
+          },
+          "originStation": {
+            "type": "string"
+          },
+          "destinationCity": {
+            "type": "string"
+          },
+          "destinationStation": {
+            "type": "string"
+          },
+          "departsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arrivesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "seatsLeft": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "priceFrom": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Seat": {
+        "type": "object",
+        "properties": {
+          "seatNo": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "seatClass": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "price": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TripDetail": {
+        "type": "object",
+        "properties": {
+          "trip": {
+            "$ref": "#/components/schemas/TripSummary"
+          },
+          "seats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Seat"
+            }
+          }
+        }
+      },
+      "Route": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "BUS",
+              "TRAIN"
+            ]
+          },
+          "fromSlug": {
+            "type": "string"
+          },
+          "fromCity": {
+            "type": "string"
+          },
+          "toSlug": {
+            "type": "string"
+          },
+          "toCity": {
+            "type": "string"
+          }
+        }
       },
       "NightlyRate": {
         "type": "object",
@@ -1533,6 +2308,75 @@
           "total": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string"
+          },
+          "airline": {
+            "type": "string"
+          },
+          "airlineCode": {
+            "type": "string"
+          },
+          "flightNumber": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "departsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arrivesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fareFamily": {
+            "type": "string"
+          },
+          "baggage": {
+            "type": "string"
+          },
+          "refundable": {
+            "type": "boolean"
+          },
+          "changeable": {
+            "type": "boolean"
+          },
+          "pricePerAdult": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "seatsLeft": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AirportResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },

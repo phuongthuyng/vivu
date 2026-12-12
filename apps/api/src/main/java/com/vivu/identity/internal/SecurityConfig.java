@@ -32,6 +32,8 @@ class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/catalog/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/transport/routes", "/api/v1/transport/trips/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/flights/airports", "/api/v1/flights/search").permitAll()
                         .requestMatchers("/api/v1/payments/webhooks/**", "/sandbox/**").permitAll()
                         .requestMatchers("/api/v1/partner/**").hasRole("PARTNER")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
