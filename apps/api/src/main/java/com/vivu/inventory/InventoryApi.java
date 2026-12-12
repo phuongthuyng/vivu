@@ -31,6 +31,15 @@ public interface InventoryApi {
     /** Bulk-edit price / allotment / stop-sell for a date range. Null fields are left unchanged. */
     void updateRates(UUID roomTypeId, LocalDate from, LocalDate toInclusive, Long price, Integer totalRooms, Boolean closed);
 
+    /** Room-nights sold vs. offered (open, non-closed nights) over [from, toExclusive). */
+    Occupancy occupancy(Collection<UUID> roomTypeIds, LocalDate from, LocalDate toExclusive);
+
+    record Occupancy(long roomNightsSold, long roomNightsOffered) {
+        public int percent() {
+            return roomNightsOffered == 0 ? 0 : (int) Math.round(100.0 * roomNightsSold / roomNightsOffered);
+        }
+    }
+
     record Quote(UUID roomTypeId, boolean available, int availableRooms, long totalPrice, long averageNightlyPrice) {
     }
 

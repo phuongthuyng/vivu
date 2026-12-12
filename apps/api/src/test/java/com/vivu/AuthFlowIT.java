@@ -45,11 +45,14 @@ class AuthFlowIT {
     @Test
     void wrongPasswordIsRateLimited() {
         ApiClient api = new ApiClient(port);
+        // Own throw-away account: the limiter state lives in Redis shared by all tests of this context.
+        String email = "ratelimit-" + UUID.randomUUID() + "@vivu.test";
+        api.post("/api/v1/auth/register", null, Map.of("email", email, "password", "Matkhau123", "fullName", "Rate Limit"));
         for (int i = 0; i < 5; i++) {
-            assertThat(api.post("/api/v1/auth/login", null, Map.of("email", "admin@vivu.test", "password", "wrong-" + i)).status())
+            assertThat(api.post("/api/v1/auth/login", null, Map.of("email", email, "password", "wrong-" + i)).status())
                     .isEqualTo(401);
         }
-        var blocked = api.post("/api/v1/auth/login", null, Map.of("email", "admin@vivu.test", "password", "Vivu@2026"));
+        var blocked = api.post("/api/v1/auth/login", null, Map.of("email", email, "password", "Matkhau123"));
         assertThat(blocked.status()).isEqualTo(429);
         assertThat((String) blocked.at("code")).isEqualTo("TOO_MANY_LOGIN_ATTEMPTS");
     }

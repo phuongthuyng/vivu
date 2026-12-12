@@ -16,6 +16,29 @@ public interface BookingQueries {
      */
     Page search(Collection<UUID> propertyIds, BookingStatus status, String text, int page, int size);
 
+    /** Aggregates over bookings created in [from, to). {@code propertyIds == null} means all properties. */
+    Stats stats(Collection<UUID> propertyIds, Instant from, Instant to);
+
+    /** One point per Vietnam-local day in [from, toInclusive], days without bookings included as zero. */
+    List<DailyRevenue> dailyRevenue(Collection<UUID> propertyIds, LocalDate from, LocalDate toInclusive);
+
+    /** Confirmed stays starting in [from, toInclusive], earliest first. */
+    List<BookingSummary> arrivals(Collection<UUID> propertyIds, LocalDate from, LocalDate toInclusive, int limit);
+
+    /**
+     * @param grossRevenue sum of totals of bookings that were paid (confirmed, completed, or cancelled after payment)
+     * @param refunds      sum of refunded amounts
+     */
+    record Stats(long bookings, long confirmed, long pendingPayment, long cancelled, long expired,
+                 long grossRevenue, long refunds) {
+        public long netRevenue() {
+            return grossRevenue - refunds;
+        }
+    }
+
+    record DailyRevenue(LocalDate date, long bookings, long revenue) {
+    }
+
     record Page(List<BookingSummary> items, int page, int size, long total) {
     }
 

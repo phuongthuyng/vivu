@@ -34,11 +34,20 @@ class PartnerController {
     private final CatalogApi catalog;
     private final InventoryApi inventory;
     private final BookingQueries bookings;
+    private final PartnerDashboardService dashboard;
 
-    PartnerController(CatalogApi catalog, InventoryApi inventory, BookingQueries bookings) {
+    PartnerController(CatalogApi catalog, InventoryApi inventory, BookingQueries bookings,
+                      PartnerDashboardService dashboard) {
         this.catalog = catalog;
         this.inventory = inventory;
         this.bookings = bookings;
+        this.dashboard = dashboard;
+    }
+
+    @GetMapping("/dashboard")
+    @Operation(summary = "KPIs, 14-day revenue and upcoming arrivals for the partner's properties")
+    PartnerDashboardService.PartnerDashboard dashboard() {
+        return dashboard.forPartner(CurrentUser.id());
     }
 
     @GetMapping("/properties")

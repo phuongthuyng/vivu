@@ -195,6 +195,21 @@ class JdbcInventoryService implements InventoryApi {
         }
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Occupancy occupancy(Collection<UUID> roomTypeIds, LocalDate from, LocalDate toExclusive) {
+        if (roomTypeIds.isEmpty()) {
+            return new Occupancy(0, 0);
+        }
+        return jdbc.sql("""
+                        SELECT coalesce(sum(sold_rooms), 0) AS sold, coalesce(sum(total_rooms) FILTER (WHERE NOT closed), 0) AS offered
+                        FROM room_inventory
+                        WHERE room_type_id IN (:ids) AND stay_date >= :from AND stay_date < :to
+                        """)
+                .param("ids", roomTypeIds).param("from", from).param("to", toExclusive)
+                .query((rs, i) -> new Occupancy(rs.getLong("sold"), rs.getLong("offered"))).single();
+    }
+
     /** Releases holds whose booking never came back (safety net; bookings normally release their own holds). */
     @Transactional
     public int releaseAbandonedHolds(Instant olderThan) {

@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@import "@vivu/design-tokens/theme.css";
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

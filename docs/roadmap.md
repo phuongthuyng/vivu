@@ -20,9 +20,13 @@ Status legend: ✅ done · 🚧 in progress · ⏳ planned
 - ✅ Checkout → sandbox payment → async confirmation → my trips → cancel with refund
 - ⏳ Filters & map on results, account/profile page, SSR landing pages for SEO, Playwright E2E
 
-## M3 — Back office (Extranet + Admin) ⏳
-Partner: dashboard, rate & availability calendar, bookings, reviews, payouts.
-Admin: dashboard, partner approval, refunds queue, vouchers, users, support.
+## M3 — Back office (Extranet + Admin) 🚧
+- ✅ React + Vite SPA, one role-aware login, typed client + TanStack Query
+- ✅ API: partner dashboard (revenue, occupancy, arrivals), admin dashboard (GMV, conversion, cancellations), daily series
+- ✅ Extranet: dashboard, 28-night rate & availability calendar with range bulk edit, bookings
+- ✅ Admin: dashboard, all bookings
+- ⏳ Extranet: reviews, payouts, promotions, property profile, staff. Admin: partner approval, refunds queue,
+  vouchers, users, support tickets
 
 ## M4 — Mobile app (Expo) ⏳
 Same customer flows as the website, push notifications, deep link back from payment (`vivu://`).
