@@ -72,6 +72,8 @@ vivu:
     tax-rate-percent: 10
     expiry-sweep-interval: 60s
   payment:
+    # Deep-link schemes the payment provider may redirect back to (the mobile app).
+    app-schemes: vivu
     public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
     sandbox:
       # Secret shared between the simulated gateway and the webhook verifier.

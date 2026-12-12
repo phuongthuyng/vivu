@@ -52,6 +52,14 @@ class BookingFlowIT {
         var retried = api.post("/api/v1/bookings", customer, body, "Idempotency-Key", key);
         assertThat((String) retried.at("code")).isEqualTo(code);
 
+        // Open-redirect protection: the provider may only send customers back to our own apps.
+        var evil = api.post("/api/v1/bookings/" + code + "/payments", customer,
+                Map.of("method", "SANDBOX", "returnUrl", "https://evil.example/steal"));
+        assertThat((String) evil.at("code")).isEqualTo("INVALID_RETURN_URL");
+        var appDeepLink = api.post("/api/v1/bookings/" + code + "/payments", customer,
+                Map.of("method", "SANDBOX", "returnUrl", "vivu://booking/result?code=" + code));
+        assertThat(appDeepLink.status()).isEqualTo(200);
+
         // 4. Pay through the simulated gateway (hosted page -> signed callback -> redirect back)
         var session = api.post("/api/v1/bookings/" + code + "/payments", customer,
                 Map.of("method", "SANDBOX", "returnUrl", "http://localhost:3000/booking/result"));

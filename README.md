@@ -62,7 +62,7 @@ Decisions: [docs/adr](docs/adr) · Roadmap: [docs/roadmap.md](docs/roadmap.md)
 **Backend** Java 21 (virtual threads) · Spring Boot 4 · Spring Modulith · Spring Security (JWT RS256, OAuth2 resource server) ·
 Spring Data JPA / Hibernate 7 · JdbcClient · Flyway · PostgreSQL 17 · Redis · springdoc-openapi · Micrometer/Prometheus
 **Testing** JUnit 5 · AssertJ · Testcontainers · Spring Modulith tests · JaCoCo (unit + integration coverage merged)
-**Frontend** Next.js · React + Vite · Expo (React Native) · TypeScript · TanStack Query — *in progress, see roadmap*
+**Frontend** Next.js 16 (website) · React 19 + Vite (Extranet/Admin) · Expo SDK 58 + Expo Router (mobile) · TypeScript · TanStack Query · typed client generated from OpenAPI
 **Ops** Docker (layered, non-root image) · Docker Compose · GitHub Actions · Dependabot
 
 ## Run it locally
