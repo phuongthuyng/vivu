@@ -31,14 +31,17 @@ class PaymentService implements PaymentApi {
     private final ApplicationEventPublisher events;
     private final Clock clock;
     private final List<String> allowedReturnOrigins;
+    private final List<String> allowedAppSchemes;
 
     PaymentService(PaymentRepository payments, List<PaymentGateway> gateways, ApplicationEventPublisher events,
-                   Clock clock, @Value("${vivu.cors.allowed-origins}") List<String> allowedReturnOrigins) {
+                   Clock clock, @Value("${vivu.cors.allowed-origins}") List<String> allowedReturnOrigins,
+                   @Value("${vivu.payment.app-schemes}") List<String> allowedAppSchemes) {
         this.payments = payments;
         this.gateways = gateways.stream().collect(Collectors.toMap(PaymentGateway::method, Function.identity()));
         this.events = events;
         this.clock = clock;
         this.allowedReturnOrigins = allowedReturnOrigins;
+        this.allowedAppSchemes = allowedAppSchemes;
     }
 
     @Override
@@ -115,12 +118,15 @@ class PaymentService implements PaymentApi {
                 .orElseThrow(() -> ApiException.notFound("PAYMENT_NOT_FOUND", "Không tìm thấy giao dịch"));
     }
 
-    /** Prevents open redirects: customers may only be sent back to our own front-ends. */
+    /**
+     * Prevents open redirects: customers may only be sent back to our own web front-ends or to the mobile app's
+     * deep-link scheme ({@code vivu://}; Expo Go's {@code exp://} is allowed in the dev profile only).
+     */
     private void requireSafeReturnUrl(String returnUrl) {
         try {
             URI uri = URI.create(returnUrl);
             String origin = uri.getScheme() + "://" + uri.getAuthority();
-            boolean ok = "vivu".equals(uri.getScheme()) || allowedReturnOrigins.contains(origin);
+            boolean ok = allowedAppSchemes.contains(uri.getScheme()) || allowedReturnOrigins.contains(origin);
             if (ok) {
                 return;
             }

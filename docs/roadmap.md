@@ -28,8 +28,12 @@ Status legend: ✅ done · 🚧 in progress · ⏳ planned
 - ⏳ Extranet: reviews, payouts, promotions, property profile, staff. Admin: partner approval, refunds queue,
   vouchers, users, support tickets (Figma E05–E09, A02–A09)
 
-## M4 — Mobile app (Expo) ⏳
-Same customer flows as the website, push notifications, deep link back from payment (`vivu://`).
+## M4 — Mobile app (Expo) 🚧
+- ✅ Expo SDK 58 + Expo Router, native tabs (SF Symbols on iOS), shared tokens and typed client
+- ✅ Search, hotel detail, checkout, sandbox payment via in-app auth session + `vivu://` deep link, result polling
+- ✅ My trips, trip detail, cancellation with refund policy; account with sign-in / sign-up
+- ✅ Refresh token in Keychain/Keystore (expo-secure-store), single-flight token refresh
+- ⏳ Push notifications (booking confirmed), EAS builds to TestFlight / Play internal testing, Maestro E2E
 
 ## M5 — More products ⏳
 - Flights via a simulated GDS adapter (search, fares, seat map, PNR) + Amadeus Self-Service sandbox adapter

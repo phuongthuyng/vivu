@@ -15,7 +15,7 @@ would use**. See `docs/adr/0004-simulated-suppliers.md`.
 | `apps/api` | Java 21 · Spring Boot 4 · Spring Modulith modular monolith (the backend) |
 | `apps/web` | Next.js customer website (SSR for SEO pages) |
 | `apps/backoffice` | React + Vite SPA: partner Extranet and Admin console (one role-aware login) |
-| `apps/mobile` | *(planned, M4)* Expo / React Native customer app |
+| `apps/mobile` | Expo (SDK 58) / React Native customer app, Expo Router |
 | `packages/*` | Shared TypeScript packages (design tokens, generated API client) |
 | `docs/` | Architecture, ADRs, domain docs, roadmap |
 | `compose.yaml` | Local Postgres, Redis, Mailpit (+ the API with `--profile app`) |
@@ -28,6 +28,7 @@ cd apps/api && ./mvnw test                 # unit + architecture tests (no Docke
 cd apps/api && ./mvnw verify               # + integration tests with Testcontainers (Docker required)
 pnpm install && pnpm dev:web              # website on :3000 (needs the API on :8080)
 pnpm dev:backoffice                        # Extranet + Admin on :5173
+pnpm dev:mobile                            # Expo dev server (Expo Go, or press w for web)
 pnpm api-client:generate                   # refresh the typed client after API changes (API must run)
 ```
 Swagger UI: http://localhost:8080/swagger-ui.html · Demo accounts (password `Vivu@2026`): `customer@vivu.test`,

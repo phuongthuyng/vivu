@@ -6,6 +6,10 @@ spring:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1035}
 
+vivu:
+  payment:
+    app-schemes: vivu,exp   # exp:// = Expo Go during development
+
 logging:
   level:
     com.vivu: DEBUG

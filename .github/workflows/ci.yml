@@ -55,6 +55,8 @@ jobs:
       - run: pnpm --filter @vivu/backoffice typecheck
       - run: pnpm --filter @vivu/backoffice lint
       - run: pnpm --filter @vivu/backoffice build
+      - run: pnpm --filter @vivu/mobile typecheck
+      - run: pnpm --filter @vivu/mobile lint
 
   api-image:
     name: API Docker image builds

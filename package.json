@@ -2,13 +2,16 @@
   "name": "vivu",
   "private": true,
   "packageManager": "pnpm@10.34.10",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev:web": "pnpm --filter @vivu/web dev",
     "dev:backoffice": "pnpm --filter @vivu/backoffice dev",
     "api-client:generate": "pnpm --filter @vivu/api-client generate",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "dev:mobile": "pnpm --filter @vivu/mobile start"
   }
 }
