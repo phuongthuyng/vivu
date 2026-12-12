@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { logout } from "@/app/actions/auth";
+import { getSession } from "@/lib/session";
 
 const NAV = [
   { label: "Khách sạn", href: "/" },
@@ -23,7 +26,7 @@ export function Header() {
     <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-6">
         <Logo />
-        <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
+        <nav className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium lg:flex">
           {NAV.map((item) =>
             item.soon ? (
               <span key={item.label} className="flex items-center gap-1.5 text-ink-tertiary" title="Sắp ra mắt">
@@ -37,7 +40,12 @@ export function Header() {
             ),
           )}
         </nav>
-        <div className="ml-auto text-sm font-semibold text-ink-secondary">VI · VND</div>
+        <div className="ml-auto flex items-center gap-5 whitespace-nowrap text-sm font-semibold">
+          <span className="hidden text-ink-secondary md:inline">VI · VND</span>
+          <Suspense fallback={<span className="skeleton h-8 w-24 rounded-full" />}>
+            <UserMenu />
+          </Suspense>
+        </div>
       </div>
     </header>
   );
@@ -51,5 +59,31 @@ export function Footer() {
         <p>Hotline 1900 6868 (mẫu)</p>
       </div>
     </footer>
+  );
+}
+
+async function UserMenu() {
+  const { user } = await getSession();
+  if (!user) {
+    return (
+      <Link href="/login" className="rounded-control bg-brand px-4 py-2 text-white hover:bg-brand-strong">
+        Đăng nhập
+      </Link>
+    );
+  }
+  const initials = user.name.split(" ").filter(Boolean).slice(-2).map((w) => w[0]).join("").toUpperCase();
+  return (
+    <div className="flex items-center gap-4">
+      <Link href="/trips" className="text-ink">
+        Chuyến đi
+      </Link>
+      <span className="flex items-center gap-2">
+        <span className="grid size-8 place-items-center rounded-full bg-accent text-xs font-bold text-white">{initials}</span>
+        <span className="hidden xl:inline">{user.name}</span>
+      </span>
+      <form action={logout}>
+        <button className="text-ink-tertiary hover:text-ink-danger">Đăng xuất</button>
+      </form>
+    </div>
   );
 }
