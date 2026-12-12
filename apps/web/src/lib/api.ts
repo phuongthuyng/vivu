@@ -19,3 +19,8 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
     detail: problem.detail ?? "Đã có lỗi xảy ra, vui lòng thử lại",
   });
 }
+
+/** Client that sends the signed-in user's token. */
+export const authedApi = (token: string) => createVivuClient(process.env.VIVU_API_URL ?? "http://localhost:8080", () => token);
+
+export const WEB_URL = process.env.VIVU_WEB_URL ?? "http://localhost:3000";

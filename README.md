@@ -9,7 +9,7 @@ an outbox for reliable events, real infrastructure in tests, CI, and written arc
 need commercial contracts (airline GDS, railway, live VNPay) are **simulated behind production-grade interfaces**, so
 swapping in the real provider is a configuration change, not a rewrite.
 
-[![CI](https://github.com/OWNER/vivu/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 
 ## Highlights
 

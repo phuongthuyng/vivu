@@ -37,6 +37,22 @@ jobs:
           name: api-module-docs
           path: apps/api/target/spring-modulith-docs
 
+  web:
+    name: Web (typecheck, lint, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @vivu/web typecheck
+      - run: pnpm --filter @vivu/web lint
+      # Pages fetch data at request time (Suspense), so the build needs no running API.
+      - run: pnpm --filter @vivu/web build
+
   api-image:
     name: API Docker image builds
     runs-on: ubuntu-latest

@@ -14,8 +14,11 @@ Status legend: ✅ done · 🚧 in progress · ⏳ planned
 - ✅ Docker image, Compose, CI with integration tests and coverage
 
 ## M2 — Customer website (Next.js) 🚧
-Home, search results with filters and map, property detail, checkout, payment result, my trips, account.
-Generated TypeScript API client, design tokens from Figma, SSR landing pages for SEO.
+- ✅ Generated TypeScript API client, design tokens from Figma, Partial Prerendering
+- ✅ Home, search results (live availability, sorting), property detail
+- ✅ Login/register with httpOnly cookie session and silent refresh
+- ✅ Checkout → sandbox payment → async confirmation → my trips → cancel with refund
+- ⏳ Filters & map on results, account/profile page, SSR landing pages for SEO, Playwright E2E
 
 ## M3 — Back office (Extranet + Admin) ⏳
 Partner: dashboard, rate & availability calendar, bookings, reviews, payouts.

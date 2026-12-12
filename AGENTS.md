@@ -26,6 +26,8 @@ docker compose up -d                       # Postgres :5442, Redis :6389, Mailpi
 cd apps/api && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # API on :8080 with demo data
 cd apps/api && ./mvnw test                 # unit + architecture tests (no Docker needed)
 cd apps/api && ./mvnw verify               # + integration tests with Testcontainers (Docker required)
+pnpm install && pnpm dev:web              # website on :3000 (needs the API on :8080)
+pnpm api-client:generate                   # refresh the typed client after API changes (API must run)
 ```
 Swagger UI: http://localhost:8080/swagger-ui.html · Demo accounts (password `Vivu@2026`): `customer@vivu.test`,
 `partner@vivu.test`, `admin@vivu.test`.
