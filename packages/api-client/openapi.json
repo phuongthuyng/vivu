@@ -117,7 +117,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/OrderResponse"
+                    "$ref": "#/components/schemas/TicketOrderResponse"
                   }
                 }
               }
@@ -145,7 +145,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateOrderRequest"
+                "$ref": "#/components/schemas/CreateTicketOrderRequest"
               }
             }
           },
@@ -157,7 +157,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderResponse"
+                  "$ref": "#/components/schemas/TicketOrderResponse"
                 }
               }
             }
@@ -185,7 +185,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StartPaymentRequest"
+                "$ref": "#/components/schemas/TicketPaymentRequest"
               }
             }
           },
@@ -197,7 +197,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaymentSessionResponse"
+                  "$ref": "#/components/schemas/TicketPaymentSession"
                 }
               }
             }
@@ -228,7 +228,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderResponse"
+                  "$ref": "#/components/schemas/TicketOrderResponse"
                 }
               }
             }
@@ -287,7 +287,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/OrderResponse"
+                    "$ref": "#/components/schemas/FlightOrderResponse"
                   }
                 }
               }
@@ -316,7 +316,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateOrderRequest"
+                "$ref": "#/components/schemas/CreateFlightOrderRequest"
               }
             }
           },
@@ -328,7 +328,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderResponse"
+                  "$ref": "#/components/schemas/FlightOrderResponse"
                 }
               }
             }
@@ -356,7 +356,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/StartPaymentRequest"
+                "$ref": "#/components/schemas/FlightPaymentRequest"
               }
             }
           },
@@ -368,7 +368,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaymentSessionResponse"
+                  "$ref": "#/components/schemas/FlightPaymentSession"
                 }
               }
             }
@@ -399,7 +399,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderResponse"
+                  "$ref": "#/components/schemas/FlightOrderResponse"
                 }
               }
             }
@@ -829,7 +829,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderResponse"
+                  "$ref": "#/components/schemas/TicketOrderResponse"
                 }
               }
             }
@@ -1115,7 +1115,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderResponse"
+                  "$ref": "#/components/schemas/FlightOrderResponse"
                 }
               }
             }
@@ -1493,7 +1493,7 @@
           "to"
         ]
       },
-      "CreateOrderRequest": {
+      "CreateTicketOrderRequest": {
         "type": "object",
         "properties": {
           "tripId": {
@@ -1533,7 +1533,7 @@
           "tripId"
         ]
       },
-      "OrderResponse": {
+      "TicketOrderResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -1611,7 +1611,7 @@
           }
         }
       },
-      "StartPaymentRequest": {
+      "TicketPaymentRequest": {
         "type": "object",
         "properties": {
           "method": {
@@ -1632,7 +1632,175 @@
           "returnUrl"
         ]
       },
-      "PaymentSessionResponse": {
+      "TicketPaymentSession": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "VNPAY"
+            ]
+          },
+          "redirectUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateFlightOrderRequest": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 0
+          },
+          "expectedPricePerAdult": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 0
+            },
+            "maxItems": 9,
+            "minItems": 0
+          },
+          "contactEmail": {
+            "type": "string",
+            "format": "email",
+            "minLength": 1
+          },
+          "contactPhone": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^0\\d{9}$"
+          }
+        },
+        "required": [
+          "contactEmail",
+          "contactPhone",
+          "expectedPricePerAdult",
+          "offerId",
+          "passengers"
+        ]
+      },
+      "FlightOrderResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "pnr": {
+            "type": "string"
+          },
+          "airline": {
+            "type": "string"
+          },
+          "flightNumber": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "departsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arrivesAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fareFamily": {
+            "type": "string"
+          },
+          "baggage": {
+            "type": "string"
+          },
+          "passengers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ticketNumbers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contactEmail": {
+            "type": "string"
+          },
+          "pricePerAdult": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ticketedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failureReason": {
+            "type": "string"
+          },
+          "refundAmount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "FlightPaymentRequest": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "VNPAY"
+            ]
+          },
+          "returnUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "method",
+          "returnUrl"
+        ]
+      },
+      "FlightPaymentSession": {
         "type": "object",
         "properties": {
           "paymentId": {
@@ -1826,6 +1994,46 @@
           "refundAmount": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "StartPaymentRequest": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "VNPAY"
+            ]
+          },
+          "returnUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "method",
+          "returnUrl"
+        ]
+      },
+      "PaymentSessionResponse": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "SANDBOX",
+              "VNPAY"
+            ]
+          },
+          "redirectUrl": {
+            "type": "string"
           }
         }
       },

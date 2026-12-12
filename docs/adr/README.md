@@ -10,3 +10,4 @@ Short documents that capture an important decision, its context and its conseque
 | [0003](0003-payment-events-outbox.md) | Payment outcome via domain events + transactional outbox | Accepted |
 | [0004](0004-simulated-suppliers.md) | Simulate suppliers that require commercial contracts | Accepted |
 | [0005](0005-money-and-time.md) | Money as long VND; UTC instants and Vietnam-local stay dates | Accepted |
+| [0006](0006-flight-booking-saga.md) | Flight booking as a saga with compensation | Accepted |

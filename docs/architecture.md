@@ -13,8 +13,10 @@ transactions and ops cost without benefit. Rationale: [ADR-0001](adr/0001-modula
 | `catalog` | Cities, properties, room types; search & detail | `CatalogApi` | – | inventory |
 | `inventory` | Per-night allotment & price, holds | `InventoryApi`, `RoomUnavailableException` | – | shared |
 | `booking` | Booking aggregate & state machine | `BookingQueries`, `BookingStatus` | `BookingConfirmed`, `BookingCancelled` | catalog, inventory, payment |
-| `payment` | Payment sessions, gateways (Sandbox, VNPay), webhooks, refunds | `PaymentApi`, `PaymentMethod` | `PaymentSucceeded`, `PaymentFailed` | shared |
-| `notification` | E-mails from domain events | – | – | booking (events) |
+| `payment` | Payment sessions, gateways (Sandbox, VNPay), webhooks, refunds; routes outcomes by `ProductType` | `PaymentApi`, `PaymentMethod`, `ProductType` | `PaymentSucceeded`, `PaymentFailed` | shared |
+| `transport` | Bus & train trips, seat maps, seat-level holds, ticket orders | `TransportKind` | `TicketConfirmed` | payment |
+| `flight` | Flight search, re-price, PNR hold, ticketing via `FlightSupplier` (GDS simulator) | – | `FlightTicketed` | payment |
+| `notification` | E-mails from domain events | – | – | booking, transport, flight (events) |
 | `partner` | Extranet API (dashboard, rates, availability, bookings) | – | – | catalog, inventory, booking |
 | `admin` | Admin console API (dashboard, bookings) | – | – | booking |
 | `shared` | Errors (problem+json), `StayDates`, `CurrentUser`, platform config | everything | – | – |

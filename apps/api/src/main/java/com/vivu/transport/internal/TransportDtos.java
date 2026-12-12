@@ -17,7 +17,7 @@ final class TransportDtos {
     private TransportDtos() {
     }
 
-    record CreateOrderRequest(
+    record CreateTicketOrderRequest(
             @NotNull UUID tripId,
             @NotEmpty @Size(max = 6, message = "Mỗi đơn tối đa 6 ghế") List<@NotBlank String> seats,
             @NotBlank @Size(max = 120) String passengerName,
@@ -25,18 +25,18 @@ final class TransportDtos {
             @NotBlank @Email String passengerEmail) {
     }
 
-    record StartPaymentRequest(@NotNull PaymentMethod method, @NotBlank @Size(max = 500) String returnUrl) {
+    record TicketPaymentRequest(@NotNull PaymentMethod method, @NotBlank @Size(max = 500) String returnUrl) {
     }
 
-    record PaymentSessionResponse(UUID paymentId, PaymentMethod method, String redirectUrl) {
+    record TicketPaymentSession(UUID paymentId, PaymentMethod method, String redirectUrl) {
     }
 
-    record OrderResponse(UUID id, String code, String status, TransportKind kind, UUID tripId, String operatorName,
+    record TicketOrderResponse(UUID id, String code, String status, TransportKind kind, UUID tripId, String operatorName,
                          String tripCode, String route, Instant departsAt, Instant arrivesAt, List<String> seats,
                          String passengerName, String passengerPhone, String passengerEmail, long total,
                          Instant expiresAt, Instant createdAt, Instant confirmedAt, Long refundAmount) {
-        static OrderResponse from(TransportOrder o) {
-            return new OrderResponse(o.getId(), o.getCode(), o.getStatus().name(), o.getKind(), o.getTripId(),
+        static TicketOrderResponse from(TransportOrder o) {
+            return new TicketOrderResponse(o.getId(), o.getCode(), o.getStatus().name(), o.getKind(), o.getTripId(),
                     o.getOperatorName(), o.getTripCode(), o.getRoute(), o.getDepartsAt(), o.getArrivesAt(), o.seatList(),
                     o.getPassengerName(), o.getPassengerPhone(), o.getPassengerEmail(), o.getTotal(), o.getExpiresAt(),
                     o.getCreatedAt(), o.getConfirmedAt(), o.getRefundAmount());

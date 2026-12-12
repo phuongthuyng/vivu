@@ -6,8 +6,8 @@ import com.vivu.shared.error.ApiException;
 import com.vivu.shared.ids.Codes;
 import com.vivu.transport.TicketConfirmed;
 import com.vivu.transport.TransportKind;
-import com.vivu.transport.internal.TransportDtos.CreateOrderRequest;
-import com.vivu.transport.internal.TransportDtos.OrderResponse;
+import com.vivu.transport.internal.TransportDtos.CreateTicketOrderRequest;
+import com.vivu.transport.internal.TransportDtos.TicketOrderResponse;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -49,19 +49,19 @@ class TransportOrderService {
     }
 
     /** Holds the chosen seats for 10 minutes. Idempotent per (user, Idempotency-Key). */
-    OrderResponse create(UUID userId, String idempotencyKey, CreateOrderRequest req) {
+    TicketOrderResponse create(UUID userId, String idempotencyKey, CreateTicketOrderRequest req) {
         var existing = orders.findByUserIdAndIdempotencyKey(userId, idempotencyKey);
         if (existing.isPresent()) {
-            return OrderResponse.from(existing.get());
+            return TicketOrderResponse.from(existing.get());
         }
         try {
-            return tx.execute(s -> OrderResponse.from(createInTransaction(userId, idempotencyKey, req)));
+            return tx.execute(s -> TicketOrderResponse.from(createInTransaction(userId, idempotencyKey, req)));
         } catch (DataIntegrityViolationException race) {
-            return orders.findByUserIdAndIdempotencyKey(userId, idempotencyKey).map(OrderResponse::from).orElseThrow(() -> race);
+            return orders.findByUserIdAndIdempotencyKey(userId, idempotencyKey).map(TicketOrderResponse::from).orElseThrow(() -> race);
         }
     }
 
-    private TransportOrder createInTransaction(UUID userId, String idempotencyKey, CreateOrderRequest req) {
+    private TransportOrder createInTransaction(UUID userId, String idempotencyKey, CreateTicketOrderRequest req) {
         List<String> seatNos = req.seats().stream().map(String::trim).distinct().sorted().toList();
         var trip = queries.trip(req.tripId())
                 .orElseThrow(() -> ApiException.notFound("TRIP_NOT_FOUND", "Không tìm thấy chuyến"))
@@ -84,17 +84,17 @@ class TransportOrderService {
     }
 
     @Transactional(readOnly = true)
-    OrderResponse get(UUID userId, String code) {
-        return OrderResponse.from(owned(userId, code));
+    TicketOrderResponse get(UUID userId, String code) {
+        return TicketOrderResponse.from(owned(userId, code));
     }
 
     @Transactional(readOnly = true)
-    List<OrderResponse> mine(UUID userId) {
-        return orders.findTop50ByUserIdOrderByCreatedAtDesc(userId).stream().map(OrderResponse::from).toList();
+    List<TicketOrderResponse> mine(UUID userId) {
+        return orders.findTop50ByUserIdOrderByCreatedAtDesc(userId).stream().map(TicketOrderResponse::from).toList();
     }
 
     @Transactional
-    PaymentApi.PaymentSession startPayment(UUID userId, String code, TransportDtos.StartPaymentRequest req, String ip) {
+    PaymentApi.PaymentSession startPayment(UUID userId, String code, TransportDtos.TicketPaymentRequest req, String ip) {
         TransportOrder o = owned(userId, code);
         if (o.getStatus() != TicketStatus.PENDING_PAYMENT || !clock.instant().isBefore(o.getExpiresAt())) {
             throw ApiException.conflict("PAYMENT_WINDOW_CLOSED", "Vé đã hết thời gian giữ chỗ hoặc không còn chờ thanh toán");
@@ -129,7 +129,7 @@ class TransportOrderService {
     }
 
     @Transactional
-    OrderResponse cancel(UUID userId, String code) {
+    TicketOrderResponse cancel(UUID userId, String code) {
         TransportOrder o = owned(userId, code);
         Instant now = clock.instant();
         long refund = 0;
@@ -142,7 +142,7 @@ class TransportOrderService {
         o.cancel(refund, now);
         seats.release(o.getTripId(), o.holdRef());
         payments.refund(o.getId(), refund, "Huỷ vé " + o.getCode());
-        return OrderResponse.from(o);
+        return TicketOrderResponse.from(o);
     }
 
     /** 90% back, 10% cancellation fee, rounded down to whole thousand đồng. */

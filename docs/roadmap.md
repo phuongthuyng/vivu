@@ -35,11 +35,15 @@ Status legend: ✅ done · 🚧 in progress · ⏳ planned
 - ✅ Refresh token in Keychain/Keystore (expo-secure-store), single-flight token refresh
 - ⏳ Push notifications (booking confirmed), EAS builds to TestFlight / Play internal testing, Maestro E2E
 
-## M5 — More products ⏳
-- Flights via a simulated GDS adapter (search, fares, seat map, PNR) + Amadeus Self-Service sandbox adapter
-- Bus: operators, trips, seat/berth map, pickup points (reuses inventory holds per seat)
-- Train: trains, carriages, seat classes
-- Vouchers & promotions, reviews, loyalty points (Vivu Xu)
+## M5 — More products 🚧
+- ✅ Payments routed by product type (hotel, bus, train, flight)
+- ✅ Bus & train: timetable, seat/berth maps by deck/carriage, seat-level holds with lazy expiry, 30-way race test,
+  ticket orders, 90% refund until 24h before departure; web search + seat picker
+- ✅ Flights: GDS simulator (latency, transient errors, fare changes, ticketing failures), re-price → PNR → pay →
+  ticket saga with compensation, RetryTemplate backoff, fare-family refund rules; web search + checkout (ADR-0006)
+- ✅ Web: silent session renewal in `proxy.ts` before rendering
+- ⏳ Mobile screens for bus/train/flights, pickup points, round trips, Amadeus Self-Service adapter
+- ⏳ Vouchers & promotions, reviews, loyalty points (Vivu Xu)
 
 ## M6 — Production hardening ⏳
 - OpenTelemetry tracing + Grafana dashboards, Sentry
