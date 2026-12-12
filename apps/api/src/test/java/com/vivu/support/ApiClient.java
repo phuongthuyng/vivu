@@ -35,6 +35,11 @@ public final class ApiClient {
         }
     }
 
+    /** Navigates a response whose top-level JSON is an array, e.g. {@code "0.roomTypes.0.id"}. */
+    public <T> T get2(Response response, String path) {
+        return response.at("root." + path);
+    }
+
     public Response get(String path, String token) {
         return send(request(path, token).GET().build());
     }
@@ -78,8 +83,16 @@ public final class ApiClient {
         try {
             HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
             String text = res.body();
-            Map<String, Object> body = text == null || text.isBlank() || !text.trim().startsWith("{")
-                    ? Map.of() : JSON.readValue(text, Map.class);
+            Map<String, Object> body;
+            if (text == null || text.isBlank()) {
+                body = Map.of();
+            } else if (text.trim().startsWith("[")) {
+                body = Map.of("root", JSON.readValue(text, java.util.List.class));
+            } else if (text.trim().startsWith("{")) {
+                body = JSON.readValue(text, Map.class);
+            } else {
+                body = Map.of();
+            }
             return new Response(res.statusCode(), body, res);
         } catch (Exception e) {
             throw new IllegalStateException(e);

@@ -212,6 +212,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/partner/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** KPIs, 14-day revenue and upcoming arrivals for the partner's properties */
+        get: operations["dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/partner/bookings": {
         parameters: {
             query?: never;
@@ -305,6 +322,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Platform KPIs (Figma A01 · Admin Dashboard): today, last 30 days and a 14-day series */
+        get: operations["dashboard_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -513,6 +547,41 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        DailyRevenue: {
+            /** Format: date */
+            date?: string;
+            /** Format: int64 */
+            bookings?: number;
+            /** Format: int64 */
+            revenue?: number;
+        };
+        PartnerDashboard: {
+            /** Format: int32 */
+            properties?: number;
+            last30Days?: components["schemas"]["Stats"];
+            /** Format: int32 */
+            occupancyNext30DaysPercent?: number;
+            /** Format: int64 */
+            arrivalsToday?: number;
+            daily?: components["schemas"]["DailyRevenue"][];
+            upcomingArrivals?: components["schemas"]["BookingSummary"][];
+        };
+        Stats: {
+            /** Format: int64 */
+            bookings?: number;
+            /** Format: int64 */
+            confirmed?: number;
+            /** Format: int64 */
+            pendingPayment?: number;
+            /** Format: int64 */
+            cancelled?: number;
+            /** Format: int64 */
+            expired?: number;
+            /** Format: int64 */
+            grossRevenue?: number;
+            /** Format: int64 */
+            refunds?: number;
+        };
         Page: {
             items?: components["schemas"]["BookingSummary"][];
             /** Format: int32 */
@@ -623,6 +692,11 @@ export interface components {
             size?: number;
             /** Format: int64 */
             total?: number;
+        };
+        AdminDashboard: {
+            today?: components["schemas"]["Stats"];
+            last30Days?: components["schemas"]["Stats"];
+            daily?: components["schemas"]["DailyRevenue"][];
         };
     };
     responses: never;
@@ -971,6 +1045,26 @@ export interface operations {
             };
         };
     };
+    dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerDashboard"];
+                };
+            };
+        };
+    };
     bookings: {
         parameters: {
             query?: {
@@ -1110,6 +1204,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BookingResponse"];
+                };
+            };
+        };
+    };
+    dashboard_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminDashboard"];
                 };
             };
         };

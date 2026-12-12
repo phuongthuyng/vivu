@@ -15,8 +15,8 @@ transactions and ops cost without benefit. Rationale: [ADR-0001](adr/0001-modula
 | `booking` | Booking aggregate & state machine | `BookingQueries`, `BookingStatus` | `BookingConfirmed`, `BookingCancelled` | catalog, inventory, payment |
 | `payment` | Payment sessions, gateways (Sandbox, VNPay), webhooks, refunds | `PaymentApi`, `PaymentMethod` | `PaymentSucceeded`, `PaymentFailed` | shared |
 | `notification` | E-mails from domain events | – | – | booking (events) |
-| `partner` | Extranet API (rates, availability, bookings) | – | – | catalog, inventory, booking |
-| `admin` | Admin console API | – | – | booking |
+| `partner` | Extranet API (dashboard, rates, availability, bookings) | – | – | catalog, inventory, booking |
+| `admin` | Admin console API (dashboard, bookings) | – | – | booking |
 | `shared` | Errors (problem+json), `StayDates`, `CurrentUser`, platform config | everything | – | – |
 
 `./mvnw test` regenerates PlantUML/C4 diagrams of these modules in `apps/api/target/spring-modulith-docs`.
