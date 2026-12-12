@@ -8,6 +8,7 @@ import com.vivu.booking.internal.BookingDtos.CreateBookingRequest;
 import com.vivu.catalog.CatalogApi;
 import com.vivu.inventory.InventoryApi;
 import com.vivu.payment.PaymentApi;
+import com.vivu.payment.ProductType;
 import com.vivu.shared.error.ApiException;
 import com.vivu.shared.time.StayDates;
 import java.time.Clock;
@@ -112,7 +113,7 @@ class BookingService {
         if (!b.isPaymentWindowOpen(clock.instant())) {
             throw ApiException.conflict("PAYMENT_WINDOW_CLOSED", "Đơn đã hết thời gian giữ chỗ hoặc không còn chờ thanh toán");
         }
-        return payments.initiate(new PaymentApi.PaymentRequest(b.getId(), b.getCode(), b.getTotal(), req.method(),
+        return payments.initiate(new PaymentApi.PaymentRequest(ProductType.HOTEL, b.getId(), b.getCode(), b.getTotal(), req.method(),
                 req.returnUrl(), clientIp));
     }
 

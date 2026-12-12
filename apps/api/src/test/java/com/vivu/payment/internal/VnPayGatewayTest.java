@@ -19,7 +19,7 @@ class VnPayGatewayTest {
             new PaymentProperties.Sandbox("x"),
             new PaymentProperties.VnPay(true, "VIVU0001", SECRET, "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html")));
 
-    private final Payment payment = new Payment(UUID.randomUUID(), "VV-8K2QH7", 1_862_000, PaymentMethod.VNPAY,
+    private final Payment payment = new Payment(com.vivu.payment.ProductType.HOTEL, UUID.randomUUID(), "VV-8K2QH7", 1_862_000, PaymentMethod.VNPAY,
             "http://localhost:3000/done", Instant.now());
 
     @Test

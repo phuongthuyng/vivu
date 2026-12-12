@@ -1,0 +1,35 @@
+-- Flight module: orders backed by an external supplier (GDS). Offer details are snapshotted at booking time.
+CREATE TABLE flight_orders (
+    id                UUID PRIMARY KEY,
+    code              VARCHAR(12)  NOT NULL UNIQUE,
+    user_id           UUID         NOT NULL,
+    idempotency_key   VARCHAR(80)  NOT NULL,
+    offer_id          VARCHAR(300) NOT NULL,
+    airline           VARCHAR(80)  NOT NULL,
+    flight_number     VARCHAR(12)  NOT NULL,
+    origin            VARCHAR(3)   NOT NULL,
+    destination       VARCHAR(3)   NOT NULL,
+    departs_at        TIMESTAMPTZ  NOT NULL,
+    arrives_at        TIMESTAMPTZ  NOT NULL,
+    fare_family       VARCHAR(20)  NOT NULL,
+    baggage           VARCHAR(60)  NOT NULL,
+    adults            INTEGER      NOT NULL CHECK (adults BETWEEN 1 AND 9),
+    passengers        VARCHAR(1000) NOT NULL,
+    contact_email     VARCHAR(255) NOT NULL,
+    contact_phone     VARCHAR(20)  NOT NULL,
+    price_per_adult   BIGINT       NOT NULL,
+    total             BIGINT       NOT NULL,
+    pnr               VARCHAR(10)  NOT NULL,
+    ticket_numbers    VARCHAR(500),
+    status            VARCHAR(20)  NOT NULL,
+    failure_reason    VARCHAR(255),
+    expires_at        TIMESTAMPTZ  NOT NULL,
+    created_at        TIMESTAMPTZ  NOT NULL,
+    ticketed_at       TIMESTAMPTZ,
+    cancelled_at      TIMESTAMPTZ,
+    refund_amount     BIGINT,
+    version           BIGINT       NOT NULL DEFAULT 0,
+    CONSTRAINT ux_flight_orders_idempotency UNIQUE (user_id, idempotency_key)
+);
+CREATE INDEX ix_flight_orders_user ON flight_orders (user_id, created_at DESC);
+CREATE INDEX ix_flight_orders_pending ON flight_orders (expires_at) WHERE status = 'PENDING_PAYMENT';

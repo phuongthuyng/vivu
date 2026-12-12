@@ -22,6 +22,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transport/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mine"];
+        put?: never;
+        /** Hold seats for 10 minutes and create a ticket order (Idempotency-Key required) */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/orders/{code}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/orders/{code}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel: free before payment; 90% refund until 24h before departure */
+        post: operations["cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payments/webhooks/sandbox": {
         parameters: {
             query?: never;
@@ -39,6 +89,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flights/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["mine_1"];
+        put?: never;
+        /**
+         * Re-price, hold a PNR and create an order awaiting payment
+         * @description 409 FARE_CHANGED (with newPricePerAdult) when the airline changed the price since search.
+         */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flights/orders/{code}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pay_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flights/orders/{code}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel: SAVER non-refundable, FLEX minus 300.000đ/pax, BUSINESS full refund; until 3h before departure */
+        post: operations["cancel_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/bookings": {
         parameters: {
             query?: never;
@@ -47,13 +150,13 @@ export interface paths {
             cookie?: never;
         };
         /** My bookings, newest first */
-        get: operations["mine"];
+        get: operations["mine_2"];
         put?: never;
         /**
          * Hold rooms and create a booking awaiting payment
          * @description Requires an Idempotency-Key header; retries with the same key return the same booking.
          */
-        post: operations["create"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -70,7 +173,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Start a payment and get the provider checkout URL */
-        post: operations["pay"];
+        post: operations["pay_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -87,7 +190,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Cancel; refund follows the free-cancellation policy */
-        post: operations["cancel"];
+        post: operations["cancel_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -156,6 +259,73 @@ export interface paths {
         put?: never;
         /** Sign in with email and password */
         post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trips on a route and date with seats left and lowest price */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/trips/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trip with its seat map (availability per seat) */
+        get: operations["trip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Origin/destination pairs that have trips */
+        get: operations["routes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transport/orders/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -263,6 +433,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flights/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One-way offers for a date (supplier latency and transient errors are retried) */
+        get: operations["search_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flights/orders/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flights/airports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["airports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/properties": {
         parameters: {
             query?: never;
@@ -271,7 +490,7 @@ export interface paths {
             cookie?: never;
         };
         /** Search properties; with dates, only available ones are returned with live prices */
-        get: operations["search"];
+        get: operations["search_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -321,7 +540,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["get"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -378,6 +597,58 @@ export interface components {
             /** Format: int32 */
             totalRooms?: number;
             closed?: boolean;
+        };
+        CreateOrderRequest: {
+            /** Format: uuid */
+            tripId: string;
+            seats: string[];
+            passengerName: string;
+            passengerPhone: string;
+            /** Format: email */
+            passengerEmail: string;
+        };
+        OrderResponse: {
+            /** Format: uuid */
+            id?: string;
+            code?: string;
+            status?: string;
+            /** @enum {string} */
+            kind?: "BUS" | "TRAIN";
+            /** Format: uuid */
+            tripId?: string;
+            operatorName?: string;
+            tripCode?: string;
+            route?: string;
+            /** Format: date-time */
+            departsAt?: string;
+            /** Format: date-time */
+            arrivesAt?: string;
+            seats?: string[];
+            passengerName?: string;
+            passengerPhone?: string;
+            passengerEmail?: string;
+            /** Format: int64 */
+            total?: number;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            confirmedAt?: string;
+            /** Format: int64 */
+            refundAmount?: number;
+        };
+        StartPaymentRequest: {
+            /** @enum {string} */
+            method: "SANDBOX" | "VNPAY";
+            returnUrl: string;
+        };
+        PaymentSessionResponse: {
+            /** Format: uuid */
+            paymentId?: string;
+            /** @enum {string} */
+            method?: "SANDBOX" | "VNPAY";
+            redirectUrl?: string;
         };
         CreateBookingRequest: {
             /** Format: uuid */
@@ -446,18 +717,6 @@ export interface components {
             /** Format: int64 */
             refundAmount?: number;
         };
-        StartPaymentRequest: {
-            /** @enum {string} */
-            method: "SANDBOX" | "VNPAY";
-            returnUrl: string;
-        };
-        PaymentSessionResponse: {
-            /** Format: uuid */
-            paymentId?: string;
-            /** @enum {string} */
-            method?: "SANDBOX" | "VNPAY";
-            redirectUrl?: string;
-        };
         CancelRequest: {
             reason?: string;
         };
@@ -491,6 +750,54 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        TripSummary: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            kind?: "BUS" | "TRAIN";
+            code?: string;
+            operator?: string;
+            rating?: number;
+            /** Format: int32 */
+            reviewCount?: number;
+            vehicle?: string;
+            originCity?: string;
+            originStation?: string;
+            destinationCity?: string;
+            destinationStation?: string;
+            /** Format: date-time */
+            departsAt?: string;
+            /** Format: date-time */
+            arrivesAt?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            /** Format: int32 */
+            seatsLeft?: number;
+            /** Format: int64 */
+            priceFrom?: number;
+        };
+        Seat: {
+            seatNo?: string;
+            section?: string;
+            seatClass?: string;
+            /** Format: int32 */
+            position?: number;
+            /** Format: int64 */
+            price?: number;
+            available?: boolean;
+        };
+        TripDetail: {
+            trip?: components["schemas"]["TripSummary"];
+            seats?: components["schemas"]["Seat"][];
+        };
+        Route: {
+            /** @enum {string} */
+            kind?: "BUS" | "TRAIN";
+            fromSlug?: string;
+            fromCity?: string;
+            toSlug?: string;
+            toCity?: string;
         };
         NightlyRate: {
             /** Format: date */
@@ -590,6 +897,33 @@ export interface components {
             size?: number;
             /** Format: int64 */
             total?: number;
+        };
+        Offer: {
+            offerId?: string;
+            airline?: string;
+            airlineCode?: string;
+            flightNumber?: string;
+            origin?: string;
+            destination?: string;
+            /** Format: date-time */
+            departsAt?: string;
+            /** Format: date-time */
+            arrivesAt?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            fareFamily?: string;
+            baggage?: string;
+            refundable?: boolean;
+            changeable?: boolean;
+            /** Format: int64 */
+            pricePerAdult?: number;
+            /** Format: int32 */
+            seatsLeft?: number;
+        };
+        AirportResponse: {
+            code?: string;
+            city?: string;
+            name?: string;
         };
         PropertyCard: {
             /** Format: uuid */
@@ -756,38 +1090,9 @@ export interface operations {
             };
         };
     };
-    sandbox: {
-        parameters: {
-            query: {
-                params: {
-                    [key: string]: string;
-                };
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
     mine: {
         parameters: {
-            query?: {
-                page?: number;
-                size?: number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -800,7 +1105,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["BookingPage"];
+                    "*/*": components["schemas"]["OrderResponse"][];
                 };
             };
         };
@@ -816,7 +1121,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateBookingRequest"];
+                "application/json": components["schemas"]["CreateOrderRequest"];
             };
         };
         responses: {
@@ -826,7 +1131,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["BookingResponse"];
+                    "*/*": components["schemas"]["OrderResponse"];
                 };
             };
         };
@@ -858,6 +1163,223 @@ export interface operations {
         };
     };
     cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"];
+                };
+            };
+        };
+    };
+    sandbox: {
+        parameters: {
+            query: {
+                params: {
+                    [key: string]: string;
+                };
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    mine_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"];
+                };
+            };
+        };
+    };
+    pay_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentSessionResponse"];
+                };
+            };
+        };
+    };
+    cancel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"];
+                };
+            };
+        };
+    };
+    mine_2: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingPage"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBookingRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingResponse"];
+                };
+            };
+        };
+    };
+    pay_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentSessionResponse"];
+                };
+            };
+        };
+    };
+    cancel_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -973,6 +1495,95 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TokenResponse"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                kind: "BUS" | "TRAIN";
+                from: string;
+                to: string;
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TripSummary"][];
+                };
+            };
+        };
+    };
+    trip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TripDetail"];
+                };
+            };
+        };
+    };
+    routes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Route"][];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"];
                 };
             };
         };
@@ -1110,7 +1721,74 @@ export interface operations {
             };
         };
     };
-    search: {
+    search_1: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                date: string;
+                adults?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Offer"][];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OrderResponse"];
+                };
+            };
+        };
+    };
+    airports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AirportResponse"][];
+                };
+            };
+        };
+    };
+    search_2: {
         parameters: {
             query?: {
                 city?: string;
@@ -1186,7 +1864,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;

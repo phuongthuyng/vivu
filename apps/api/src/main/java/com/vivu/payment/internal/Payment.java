@@ -1,6 +1,7 @@
 package com.vivu.payment.internal;
 
 import com.vivu.payment.PaymentMethod;
+import com.vivu.payment.ProductType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -18,6 +19,8 @@ class Payment {
 
     @Id
     private UUID id;
+    @Enumerated(EnumType.STRING)
+    private ProductType product;
     private UUID referenceId;
     private String referenceCode;
     private long amount;
@@ -38,8 +41,10 @@ class Payment {
     protected Payment() {
     }
 
-    Payment(UUID referenceId, String referenceCode, long amount, PaymentMethod method, String returnUrl, Instant now) {
+    Payment(ProductType product, UUID referenceId, String referenceCode, long amount, PaymentMethod method,
+            String returnUrl, Instant now) {
         this.id = UUID.randomUUID();
+        this.product = product;
         this.referenceId = referenceId;
         this.referenceCode = referenceCode;
         this.amount = amount;
@@ -73,6 +78,7 @@ class Payment {
     }
 
     UUID getId() { return id; }
+    ProductType getProduct() { return product; }
     UUID getReferenceId() { return referenceId; }
     String getReferenceCode() { return referenceCode; }
     long getAmount() { return amount; }

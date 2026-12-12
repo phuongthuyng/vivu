@@ -1,5 +1,6 @@
 package com.vivu.shared.error;
 
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -10,11 +11,22 @@ public class ApiException extends RuntimeException {
 
     private final HttpStatus status;
     private final String code;
+    private final Map<String, Object> properties;
 
     public ApiException(HttpStatus status, String code, String message) {
+        this(status, code, message, Map.of());
+    }
+
+    /** @param properties extra machine-readable fields added to the problem detail (e.g. a new price) */
+    public ApiException(HttpStatus status, String code, String message, Map<String, Object> properties) {
         super(message);
         this.status = status;
         this.code = code;
+        this.properties = Map.copyOf(properties);
+    }
+
+    public Map<String, Object> properties() {
+        return properties;
     }
 
     public HttpStatus status() {

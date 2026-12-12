@@ -13,7 +13,7 @@ class SandboxGatewayTest {
     private final SandboxGateway gateway = new SandboxGateway(new PaymentProperties("http://localhost:8080",
             new PaymentProperties.Sandbox("test-secret"), new PaymentProperties.VnPay(false, null, null, null)));
 
-    private final Payment payment = new Payment(UUID.randomUUID(), "VV-TEST01", 1_500_000, PaymentMethod.SANDBOX,
+    private final Payment payment = new Payment(com.vivu.payment.ProductType.HOTEL, UUID.randomUUID(), "VV-TEST01", 1_500_000, PaymentMethod.SANDBOX,
             "http://localhost:3000/done", Instant.now());
 
     @Test
