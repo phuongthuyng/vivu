@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import { logout } from "@/app/actions/auth";
 import { getSession } from "@/lib/session";
 
-const NAV = [
+const NAV: { label: string; href?: string; soon?: boolean }[] = [
   { label: "Khách sạn", href: "/" },
-  { label: "Vé máy bay", soon: true },
-  { label: "Xe khách", soon: true },
-  { label: "Tàu hoả", soon: true },
+  { label: "Vé máy bay", href: "/flights" },
+  { label: "Xe khách", href: "/bus" },
+  { label: "Tàu hoả", href: "/train" },
 ];
 
 export function Logo() {
@@ -34,7 +34,7 @@ export function Header() {
                 <span className="rounded bg-accent-subtle px-1.5 py-0.5 text-[10px] font-semibold text-ink-accent">Sắp có</span>
               </span>
             ) : (
-              <Link key={item.label} href={item.href!} className="text-ink-brand">
+              <Link key={item.label} href={item.href!} className="text-ink hover:text-ink-brand">
                 {item.label}
               </Link>
             ),

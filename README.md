@@ -15,6 +15,9 @@ swapping in the real provider is a configuration change, not a rewrite.
 
 | Problem | How Vivu solves it | Where |
 |---|---|---|
+| 30 people tap the same bus berth at once | Seat-level holds with ordered locks; held seats expire lazily (no sweeper needed). Exactly one wins (`TransportIT`) | `transport` |
+| The airline changes the price after you searched, or refuses to issue the ticket | Re-price before holding a PNR (409 `FARE_CHANGED` with the new price); if ticketing fails after payment, cancel the PNR and refund in full — a saga with compensation (ADR-0006) | `flight` |
+| The flight supplier is slow or flaky | Supplier port + GDS simulator with latency, errors and fare drift; Spring `RetryTemplate` with exponential backoff; 503 after retries | `FlightService` |
 | Two people book the last room at the same time | Ordered row locks + conditional decrement in one transaction, plus a DB `CHECK` constraint. **200 concurrent customers, 5 rooms → exactly 5 bookings** (integration test). | `inventory`, `InventoryConcurrencyIT` |
 | Customer pays but the page closes / network retries | `Idempotency-Key` on booking creation; payment callbacks are signed (HMAC) and idempotent; IPN and browser-return can race safely | `booking`, `payment` |
 | "Payment succeeded" must reliably confirm the booking | Domain events stored in an event-publication table (transactional outbox, Spring Modulith) and retried until processed | `PaymentEventListener` |
@@ -108,7 +111,7 @@ cd apps/api
 ./mvnw verify   # + integration tests on real Postgres/Redis containers; coverage in target/site/jacoco
 ```
 
-Current suite: 25 tests, **83% instruction coverage** (unit + integration merged).
+Current suite: 42 tests (unit, architecture, integration), **86% instruction coverage**, including concurrency races and failure-injection tests for the flight saga.
 
 ## Design
 

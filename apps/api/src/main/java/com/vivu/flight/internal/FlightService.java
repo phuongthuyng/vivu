@@ -1,7 +1,7 @@
 package com.vivu.flight.internal;
 
 import com.vivu.flight.FlightTicketed;
-import com.vivu.flight.internal.FlightDtos.OrderResponse;
+import com.vivu.flight.internal.FlightDtos.FlightOrderResponse;
 import com.vivu.payment.PaymentApi;
 import com.vivu.payment.ProductType;
 import com.vivu.shared.error.ApiException;
@@ -71,10 +71,10 @@ class FlightService {
         return withRetry(() -> supplier.search(from.toUpperCase(), to.toUpperCase(), date, adults));
     }
 
-    OrderResponse create(UUID userId, String idempotencyKey, FlightDtos.CreateOrderRequest req) {
+    FlightOrderResponse create(UUID userId, String idempotencyKey, FlightDtos.CreateFlightOrderRequest req) {
         var existing = orders.findByUserIdAndIdempotencyKey(userId, idempotencyKey);
         if (existing.isPresent()) {
-            return OrderResponse.from(existing.get());
+            return FlightOrderResponse.from(existing.get());
         }
         int adults = req.passengers().size();
         // 1. Never sell at a stale price: re-validate with the airline first.
@@ -95,26 +95,26 @@ class FlightService {
                         req.passengers().stream().map(String::trim).toList(), req.contactEmail().trim().toLowerCase(),
                         req.contactPhone(), pnr.locator(), expires, now));
                 log.info("Flight order {} held PNR {} ({} {})", o.getCode(), pnr.locator(), offer.flightNumber(), offer.fareFamily());
-                return OrderResponse.from(o);
+                return FlightOrderResponse.from(o);
             });
         } catch (DataIntegrityViolationException race) {
             supplier.cancel(pnr.locator()); // compensate the duplicate hold
-            return orders.findByUserIdAndIdempotencyKey(userId, idempotencyKey).map(OrderResponse::from).orElseThrow(() -> race);
+            return orders.findByUserIdAndIdempotencyKey(userId, idempotencyKey).map(FlightOrderResponse::from).orElseThrow(() -> race);
         }
     }
 
     @Transactional(readOnly = true)
-    OrderResponse get(UUID userId, String code) {
-        return OrderResponse.from(owned(userId, code));
+    FlightOrderResponse get(UUID userId, String code) {
+        return FlightOrderResponse.from(owned(userId, code));
     }
 
     @Transactional(readOnly = true)
-    List<OrderResponse> mine(UUID userId) {
-        return orders.findTop50ByUserIdOrderByCreatedAtDesc(userId).stream().map(OrderResponse::from).toList();
+    List<FlightOrderResponse> mine(UUID userId) {
+        return orders.findTop50ByUserIdOrderByCreatedAtDesc(userId).stream().map(FlightOrderResponse::from).toList();
     }
 
     @Transactional
-    PaymentApi.PaymentSession startPayment(UUID userId, String code, FlightDtos.StartPaymentRequest req, String ip) {
+    PaymentApi.PaymentSession startPayment(UUID userId, String code, FlightDtos.FlightPaymentRequest req, String ip) {
         FlightOrder o = owned(userId, code);
         if (!o.getStatus().equals(FlightOrder.PENDING) || !clock.instant().isBefore(o.getExpiresAt())) {
             throw ApiException.conflict("PAYMENT_WINDOW_CLOSED", "Vé đã hết thời gian giữ chỗ hoặc không còn chờ thanh toán");
@@ -149,7 +149,7 @@ class FlightService {
     }
 
     @Transactional
-    OrderResponse cancel(UUID userId, String code) {
+    FlightOrderResponse cancel(UUID userId, String code) {
         FlightOrder o = owned(userId, code);
         Instant now = clock.instant();
         long refund = 0;
@@ -165,7 +165,7 @@ class FlightService {
         supplier.cancel(o.getPnr());
         o.cancel(refund, now);
         payments.refund(o.getId(), refund, "Huỷ vé máy bay " + o.getCode());
-        return OrderResponse.from(o);
+        return FlightOrderResponse.from(o);
     }
 
     /** SAVER: non-refundable. FLEX: refund minus 300.000đ per passenger. BUSINESS: full refund. */

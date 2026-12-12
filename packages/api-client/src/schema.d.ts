@@ -598,7 +598,7 @@ export interface components {
             totalRooms?: number;
             closed?: boolean;
         };
-        CreateOrderRequest: {
+        CreateTicketOrderRequest: {
             /** Format: uuid */
             tripId: string;
             seats: string[];
@@ -607,7 +607,7 @@ export interface components {
             /** Format: email */
             passengerEmail: string;
         };
-        OrderResponse: {
+        TicketOrderResponse: {
             /** Format: uuid */
             id?: string;
             code?: string;
@@ -638,12 +638,66 @@ export interface components {
             /** Format: int64 */
             refundAmount?: number;
         };
-        StartPaymentRequest: {
+        TicketPaymentRequest: {
             /** @enum {string} */
             method: "SANDBOX" | "VNPAY";
             returnUrl: string;
         };
-        PaymentSessionResponse: {
+        TicketPaymentSession: {
+            /** Format: uuid */
+            paymentId?: string;
+            /** @enum {string} */
+            method?: "SANDBOX" | "VNPAY";
+            redirectUrl?: string;
+        };
+        CreateFlightOrderRequest: {
+            offerId: string;
+            /** Format: int64 */
+            expectedPricePerAdult: number;
+            passengers: string[];
+            /** Format: email */
+            contactEmail: string;
+            contactPhone: string;
+        };
+        FlightOrderResponse: {
+            /** Format: uuid */
+            id?: string;
+            code?: string;
+            status?: string;
+            pnr?: string;
+            airline?: string;
+            flightNumber?: string;
+            origin?: string;
+            destination?: string;
+            /** Format: date-time */
+            departsAt?: string;
+            /** Format: date-time */
+            arrivesAt?: string;
+            fareFamily?: string;
+            baggage?: string;
+            passengers?: string[];
+            ticketNumbers?: string[];
+            contactEmail?: string;
+            /** Format: int64 */
+            pricePerAdult?: number;
+            /** Format: int64 */
+            total?: number;
+            /** Format: date-time */
+            expiresAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            ticketedAt?: string;
+            failureReason?: string;
+            /** Format: int64 */
+            refundAmount?: number;
+        };
+        FlightPaymentRequest: {
+            /** @enum {string} */
+            method: "SANDBOX" | "VNPAY";
+            returnUrl: string;
+        };
+        FlightPaymentSession: {
             /** Format: uuid */
             paymentId?: string;
             /** @enum {string} */
@@ -716,6 +770,18 @@ export interface components {
             cancellationReason?: string;
             /** Format: int64 */
             refundAmount?: number;
+        };
+        StartPaymentRequest: {
+            /** @enum {string} */
+            method: "SANDBOX" | "VNPAY";
+            returnUrl: string;
+        };
+        PaymentSessionResponse: {
+            /** Format: uuid */
+            paymentId?: string;
+            /** @enum {string} */
+            method?: "SANDBOX" | "VNPAY";
+            redirectUrl?: string;
         };
         CancelRequest: {
             reason?: string;
@@ -1105,7 +1171,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderResponse"][];
+                    "*/*": components["schemas"]["TicketOrderResponse"][];
                 };
             };
         };
@@ -1121,7 +1187,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateOrderRequest"];
+                "application/json": components["schemas"]["CreateTicketOrderRequest"];
             };
         };
         responses: {
@@ -1131,7 +1197,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderResponse"];
+                    "*/*": components["schemas"]["TicketOrderResponse"];
                 };
             };
         };
@@ -1147,7 +1213,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartPaymentRequest"];
+                "application/json": components["schemas"]["TicketPaymentRequest"];
             };
         };
         responses: {
@@ -1157,7 +1223,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PaymentSessionResponse"];
+                    "*/*": components["schemas"]["TicketPaymentSession"];
                 };
             };
         };
@@ -1179,7 +1245,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderResponse"];
+                    "*/*": components["schemas"]["TicketOrderResponse"];
                 };
             };
         };
@@ -1225,7 +1291,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderResponse"][];
+                    "*/*": components["schemas"]["FlightOrderResponse"][];
                 };
             };
         };
@@ -1241,7 +1307,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateOrderRequest"];
+                "application/json": components["schemas"]["CreateFlightOrderRequest"];
             };
         };
         responses: {
@@ -1251,7 +1317,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderResponse"];
+                    "*/*": components["schemas"]["FlightOrderResponse"];
                 };
             };
         };
@@ -1267,7 +1333,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartPaymentRequest"];
+                "application/json": components["schemas"]["FlightPaymentRequest"];
             };
         };
         responses: {
@@ -1277,7 +1343,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PaymentSessionResponse"];
+                    "*/*": components["schemas"]["FlightPaymentSession"];
                 };
             };
         };
@@ -1299,7 +1365,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderResponse"];
+                    "*/*": components["schemas"]["FlightOrderResponse"];
                 };
             };
         };
@@ -1583,7 +1649,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderResponse"];
+                    "*/*": components["schemas"]["TicketOrderResponse"];
                 };
             };
         };
@@ -1763,7 +1829,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["OrderResponse"];
+                    "*/*": components["schemas"]["FlightOrderResponse"];
                 };
             };
         };

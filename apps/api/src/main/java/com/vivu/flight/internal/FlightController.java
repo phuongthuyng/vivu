@@ -46,8 +46,8 @@ class FlightController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Re-price, hold a PNR and create an order awaiting payment",
             description = "409 FARE_CHANGED (with newPricePerAdult) when the airline changed the price since search.")
-    FlightDtos.OrderResponse create(@RequestHeader("Idempotency-Key") String key,
-                                    @Valid @RequestBody FlightDtos.CreateOrderRequest req) {
+    FlightDtos.FlightOrderResponse create(@RequestHeader("Idempotency-Key") String key,
+                                    @Valid @RequestBody FlightDtos.CreateFlightOrderRequest req) {
         if (key.isBlank() || key.length() > 80) {
             throw ApiException.badRequest("INVALID_IDEMPOTENCY_KEY", "Idempotency-Key không hợp lệ");
         }
@@ -55,25 +55,25 @@ class FlightController {
     }
 
     @GetMapping("/orders")
-    List<FlightDtos.OrderResponse> mine() {
+    List<FlightDtos.FlightOrderResponse> mine() {
         return flights.mine(CurrentUser.id());
     }
 
     @GetMapping("/orders/{code}")
-    FlightDtos.OrderResponse get(@PathVariable String code) {
+    FlightDtos.FlightOrderResponse get(@PathVariable String code) {
         return flights.get(CurrentUser.id(), code);
     }
 
     @PostMapping("/orders/{code}/payments")
-    FlightDtos.PaymentSessionResponse pay(@PathVariable String code, @Valid @RequestBody FlightDtos.StartPaymentRequest req,
+    FlightDtos.FlightPaymentSession pay(@PathVariable String code, @Valid @RequestBody FlightDtos.FlightPaymentRequest req,
                                           HttpServletRequest http) {
         var s = flights.startPayment(CurrentUser.id(), code, req, http.getRemoteAddr());
-        return new FlightDtos.PaymentSessionResponse(s.paymentId(), s.method(), s.redirectUrl());
+        return new FlightDtos.FlightPaymentSession(s.paymentId(), s.method(), s.redirectUrl());
     }
 
     @PostMapping("/orders/{code}/cancel")
     @Operation(summary = "Cancel: SAVER non-refundable, FLEX minus 300.000đ/pax, BUSINESS full refund; until 3h before departure")
-    FlightDtos.OrderResponse cancel(@PathVariable String code) {
+    FlightDtos.FlightOrderResponse cancel(@PathVariable String code) {
         return flights.cancel(CurrentUser.id(), code);
     }
 }

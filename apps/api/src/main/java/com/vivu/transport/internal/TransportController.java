@@ -56,8 +56,8 @@ class TransportController {
     @PostMapping("/orders")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Hold seats for 10 minutes and create a ticket order (Idempotency-Key required)")
-    TransportDtos.OrderResponse create(@RequestHeader("Idempotency-Key") String key,
-                                       @Valid @RequestBody TransportDtos.CreateOrderRequest req) {
+    TransportDtos.TicketOrderResponse create(@RequestHeader("Idempotency-Key") String key,
+                                       @Valid @RequestBody TransportDtos.CreateTicketOrderRequest req) {
         if (key.isBlank() || key.length() > 80) {
             throw ApiException.badRequest("INVALID_IDEMPOTENCY_KEY", "Idempotency-Key không hợp lệ");
         }
@@ -65,26 +65,26 @@ class TransportController {
     }
 
     @GetMapping("/orders")
-    List<TransportDtos.OrderResponse> mine() {
+    List<TransportDtos.TicketOrderResponse> mine() {
         return orders.mine(CurrentUser.id());
     }
 
     @GetMapping("/orders/{code}")
-    TransportDtos.OrderResponse get(@PathVariable String code) {
+    TransportDtos.TicketOrderResponse get(@PathVariable String code) {
         return orders.get(CurrentUser.id(), code);
     }
 
     @PostMapping("/orders/{code}/payments")
-    TransportDtos.PaymentSessionResponse pay(@PathVariable String code,
-                                             @Valid @RequestBody TransportDtos.StartPaymentRequest req,
+    TransportDtos.TicketPaymentSession pay(@PathVariable String code,
+                                             @Valid @RequestBody TransportDtos.TicketPaymentRequest req,
                                              HttpServletRequest http) {
         var s = orders.startPayment(CurrentUser.id(), code, req, http.getRemoteAddr());
-        return new TransportDtos.PaymentSessionResponse(s.paymentId(), s.method(), s.redirectUrl());
+        return new TransportDtos.TicketPaymentSession(s.paymentId(), s.method(), s.redirectUrl());
     }
 
     @PostMapping("/orders/{code}/cancel")
     @Operation(summary = "Cancel: free before payment; 90% refund until 24h before departure")
-    TransportDtos.OrderResponse cancel(@PathVariable String code) {
+    TransportDtos.TicketOrderResponse cancel(@PathVariable String code) {
         return orders.cancel(CurrentUser.id(), code);
     }
 }
