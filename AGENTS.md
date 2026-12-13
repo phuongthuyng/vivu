@@ -39,9 +39,9 @@ Swagger UI: http://localhost:8080/swagger-ui.html · Demo accounts (password `Vi
   events). Everything else goes in `com.vivu.<module>.internal` and is invisible to other modules.
 - Modules talk through the public API interface (synchronous) or **domain events** (asynchronous, via
   `@ApplicationModuleListener`). Never import another module's `internal` package. No dependency cycles.
-- Current dependency direction: `booking → catalog, inventory, payment`; `catalog → inventory`;
+- Current dependency direction: `booking → catalog, inventory, payment, promotion`; `favorite → catalog`; `catalog → inventory`;
   `partner → catalog, inventory, booking`; `admin → booking`; `transport → payment`; `flight → payment`;
-  `notification → booking, transport, flight`. `payment` and `inventory` depend on nothing but `shared`; payment events
+  `notification → booking, transport, flight`. `payment`, `inventory` and `promotion` depend on nothing but `shared`; payment events
   carry a `ProductType` and each module ignores the others'.
 - `shared` is the only OPEN module; keep it tiny (errors, time, security helpers). No business logic there.
 

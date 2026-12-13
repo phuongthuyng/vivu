@@ -1,31 +1,20 @@
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { Image, type ImageStyle } from 'expo-image';
+import type { StyleProp } from 'react-native';
+import { SCENE_FOR } from '@vivu/design-tokens/icons';
 
-/** Illustrated placeholder (mirrors the Figma "Image" scenes) until partners upload real photos. */
-const SCENES: Record<string, [string, string]> = {
-  'da-lat': ['#B9C6E8', '#4E7D6A'],
-  'phu-quoc': ['#7FD3F0', '#F2D7A0'],
-  'hoi-an': ['#F7B267', '#8C4A2F'],
-  'da-nang': ['#FFB38A', '#2A6F97'],
-  'sa-pa': ['#C9E4CA', '#55828B'],
-  'ha-long': ['#A8DADC', '#1D6A72'],
-  'ha-noi': ['#F1E3D3', '#B5553C'],
-  'nha-trang': ['#8FD6E1', '#1D6A72'],
-  'hotel-room': ['#F1E3D3', '#C9A27E'],
-  'resort-pool': ['#8FD6E1', '#F4E1B5'],
+/** Destination illustrations exported from the Figma "Image" component (WebP, 3x). */
+const SCENES: Record<string, number> = {
+  'ha-long': require('@/assets/images/scenes/ha-long.webp'),
+  'da-lat': require('@/assets/images/scenes/da-lat.webp'),
+  'phu-quoc': require('@/assets/images/scenes/phu-quoc.webp'),
+  'hoi-an': require('@/assets/images/scenes/hoi-an.webp'),
+  'sa-pa': require('@/assets/images/scenes/sa-pa.webp'),
+  'da-nang': require('@/assets/images/scenes/da-nang.webp'),
+  'hotel-room': require('@/assets/images/scenes/hotel-room.webp'),
+  'resort-pool': require('@/assets/images/scenes/resort-pool.webp'),
 };
 
-export function Cover({ scene, style }: { scene?: string | null; style?: ViewStyle }) {
-  const [top, bottom] = SCENES[scene ?? ''] ?? ['#CFE8E6', '#00988F'];
-  return (
-    <View style={[styles.base, { backgroundColor: top }, style]}>
-      <View style={styles.sun} />
-      <View style={[styles.ground, { backgroundColor: bottom }]} />
-    </View>
-  );
+export function Cover({ scene, style }: { scene?: string | null; style?: StyleProp<ImageStyle> }) {
+  const key = SCENE_FOR[scene ?? ''] ?? 'hotel-room';
+  return <Image source={SCENES[key]} style={[{ width: '100%', height: '100%' }, style]} contentFit="cover" transition={150} />;
 }
-
-const styles = StyleSheet.create({
-  base: { overflow: 'hidden' },
-  sun: { position: 'absolute', right: 18, top: 14, width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.7)' },
-  ground: { position: 'absolute', left: -20, right: -20, bottom: -30, height: '60%', borderTopLeftRadius: 120, borderTopRightRadius: 160 },
-});

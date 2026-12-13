@@ -18,7 +18,8 @@ Status legend: ✅ done · 🚧 in progress · ⏳ planned
 - ✅ Home, search results (live availability, sorting), property detail
 - ✅ Login/register with httpOnly cookie session and silent refresh
 - ✅ Checkout → sandbox payment → async confirmation → my trips → cancel with refund
-- ⏳ Filters & map on results, account/profile page, SSR landing pages for SEO, Playwright E2E
+- ✅ Figma-faithful header/footer, home (W01), result filters (W02), illustrated galleries, favourites (W16), deals (W14), explore
+- ⏳ Map on results, account/profile page, SSR landing pages for SEO, Playwright E2E
 
 ## M3 — Back office (Extranet + Admin) 🚧
 - ✅ React + Vite SPA, one role-aware login, typed client + TanStack Query
@@ -33,6 +34,7 @@ Status legend: ✅ done · 🚧 in progress · ⏳ planned
 - ✅ Search, hotel detail, checkout, sandbox payment via in-app auth session + `vivu://` deep link, result polling
 - ✅ My trips, trip detail, cancellation with refund policy; account with sign-in / sign-up
 - ✅ Refresh token in Keychain/Keystore (expo-secure-store), single-flight token refresh
+- ✅ Five tabs per Figma (Trang chủ, Khám phá, Chuyến đi, Đã lưu, Tài khoản); home (04) with category grid and promo; hotel detail (08) with sticky booking bar; saved list, voucher wallet, voucher at checkout
 - ⏳ Push notifications (booking confirmed), EAS builds to TestFlight / Play internal testing, Maestro E2E
 
 ## M5 — More products 🚧
@@ -43,7 +45,8 @@ Status legend: ✅ done · 🚧 in progress · ⏳ planned
   ticket saga with compensation, RetryTemplate backoff, fare-family refund rules; web search + checkout (ADR-0006)
 - ✅ Web: silent session renewal in `proxy.ts` before rendering
 - ⏳ Mobile screens for bus/train/flights, pickup points, round trips, Amadeus Self-Service adapter
-- ⏳ Vouchers & promotions, reviews, loyalty points (Vivu Xu)
+- ✅ Vouchers (percent/fixed, caps, minimum order, usage limits, once per customer) and favourites
+- ⏳ Reviews, loyalty points (Vivu Xu), vouchers for bus/train/flights
 
 ## M6 — Production hardening ⏳
 - OpenTelemetry tracing + Grafana dashboards, Sentry

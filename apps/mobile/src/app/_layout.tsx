@@ -21,11 +21,11 @@ export default function RootLayout() {
           <Stack screenOptions={{ headerTintColor: C.brand, headerTitleStyle: { color: C.ink }, headerBackButtonDisplayMode: 'minimal' }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="search" options={{ title: 'Kết quả' }} />
-            <Stack.Screen name="hotel/[slug]" options={{ title: '' }} />
             <Stack.Screen name="checkout" options={{ title: 'Thông tin đặt phòng' }} />
             <Stack.Screen name="booking/result" options={{ title: 'Kết quả thanh toán', headerBackVisible: false }} />
             <Stack.Screen name="trip/[code]" options={{ title: 'Chi tiết đặt chỗ' }} />
             <Stack.Screen name="login" options={{ title: 'Đăng nhập', presentation: 'modal' }} />
+            <Stack.Screen name="hotel/[slug]" options={{ headerShown: false }} />
           </Stack>
         </ThemeProvider>
       </AuthProvider>
