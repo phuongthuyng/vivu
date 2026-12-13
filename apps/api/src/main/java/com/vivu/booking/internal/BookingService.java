@@ -8,6 +8,7 @@ import com.vivu.booking.internal.BookingDtos.CreateBookingRequest;
 import com.vivu.catalog.CatalogApi;
 import com.vivu.inventory.InventoryApi;
 import com.vivu.payment.PaymentApi;
+import com.vivu.promotion.PromotionApi;
 import com.vivu.payment.ProductType;
 import com.vivu.shared.error.ApiException;
 import com.vivu.shared.time.StayDates;
@@ -34,17 +35,19 @@ class BookingService {
     private final CatalogApi catalog;
     private final InventoryApi inventory;
     private final PaymentApi payments;
+    private final PromotionApi promotions;
     private final ApplicationEventPublisher events;
     private final BookingProperties props;
     private final TransactionTemplate tx;
     private final Clock clock;
 
     BookingService(BookingRepository bookings, CatalogApi catalog, InventoryApi inventory, PaymentApi payments,
-                   ApplicationEventPublisher events, BookingProperties props, TransactionTemplate tx, Clock clock) {
+                   PromotionApi promotions, ApplicationEventPublisher events, BookingProperties props, TransactionTemplate tx, Clock clock) {
         this.bookings = bookings;
         this.catalog = catalog;
         this.inventory = inventory;
         this.payments = payments;
+        this.promotions = promotions;
         this.events = events;
         this.props = props;
         this.tx = tx;
@@ -81,11 +84,16 @@ class BookingService {
         Instant expiresAt = now.plus(props.holdTtl());
         String code = BookingCodeGenerator.next();
         var hold = inventory.hold(room.roomTypeId(), dates.checkIn(), dates.checkOut(), req.rooms(), expiresAt, code);
-        var price = Pricing.of(hold.totalPrice(), props.taxRatePercent());
+        UUID bookingId = UUID.randomUUID();
+        String voucher = blankToNull(req.voucherCode());
+        long discount = voucher == null ? 0
+                : promotions.redeem(voucher, userId, "HOTEL", hold.totalPrice(), bookingId).discount();
+        var price = Pricing.of(hold.totalPrice(), discount, props.taxRatePercent());
         Instant freeCancelUntil = dates.checkIn().atTime(room.checkInTime()).atZone(StayDates.VIETNAM).toInstant()
                 .minusSeconds(room.freeCancellationHours() * 3600L);
 
-        Booking booking = bookings.save(new Booking(new Booking.Draft(code, userId, idempotencyKey, room.propertyId(),
+        Booking booking = bookings.save(new Booking(new Booking.Draft(bookingId,
+                voucher == null ? null : voucher.toUpperCase(), code, userId, idempotencyKey, room.propertyId(),
                 room.roomTypeId(), room.propertyName(), room.roomTypeName(), dates.checkIn(), dates.checkOut(),
                 req.rooms(), req.guests(), req.guest().fullName().trim(), req.guest().email().trim().toLowerCase(),
                 req.guest().phone(), blankToNull(req.specialRequests()), price, hold.holdId(), expiresAt,
@@ -133,6 +141,9 @@ class BookingService {
         long refund = paid ? Pricing.refundFor(b.getTotal(), free) : 0;
         b.cancel(reason, refund, now);
         inventory.release(b.getHoldId());
+        if (!paid) {
+            promotions.release(b.getId()); // unpaid: the customer gets the voucher back
+        }
         payments.refund(b.getId(), refund, "Huỷ đơn " + b.getCode());
         events.publishEvent(new BookingCancelled(b.getId(), b.getCode(), b.getGuestName(), b.getGuestEmail(),
                 b.getPropertyName(), refund, reason));
@@ -175,6 +186,7 @@ class BookingService {
         for (Booking b : bookings.findAllById(ids)) {
             b.expire();
             inventory.release(b.getHoldId());
+            promotions.release(b.getId());
         }
         return ids.size();
     }

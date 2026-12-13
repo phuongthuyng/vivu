@@ -42,12 +42,19 @@ class CatalogController {
                                       @RequestParam(defaultValue = "1") int rooms,
                                       @RequestParam(defaultValue = "RECOMMENDED") CatalogService.Sort sort,
                                       @RequestParam(defaultValue = "0") int page,
-                                      @RequestParam(defaultValue = "20") int size) {
+                                      @RequestParam(defaultValue = "20") int size,
+                                      @RequestParam(required = false) Long minPrice,
+                                      @RequestParam(required = false) Long maxPrice,
+                                      @RequestParam(required = false) Integer minStars,
+                                      @RequestParam(required = false) java.util.Set<String> amenities,
+                                      @RequestParam(required = false) java.util.Set<String> types) {
         validateParty(guests, rooms);
         if (page < 0 || size < 1 || size > 50) {
             throw ApiException.badRequest("INVALID_PAGE", "Tham số phân trang không hợp lệ");
         }
-        return catalog.search(city, q, dates(checkIn, checkOut), guests, rooms, sort, page, size);
+        var filters = new CatalogService.Filters(minPrice, maxPrice, minStars,
+                amenities == null ? java.util.Set.of() : amenities, types == null ? java.util.Set.of() : types);
+        return catalog.search(city, q, dates(checkIn, checkOut), guests, rooms, sort, page, size, filters);
     }
 
     @GetMapping("/properties/{slug}")

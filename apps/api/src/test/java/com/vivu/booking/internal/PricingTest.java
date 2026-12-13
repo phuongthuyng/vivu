@@ -14,6 +14,14 @@ class PricingTest {
     }
 
     @Test
+    void voucherDiscountIsAppliedBeforeTax() {
+        var price = Pricing.of(2_000_000, 500_000, 10);
+        assertThat(price.discount()).isEqualTo(500_000);
+        assertThat(price.taxes()).isEqualTo(150_000);
+        assertThat(price.total()).isEqualTo(1_650_000);
+    }
+
+    @Test
     void refundsEverythingBeforeTheFreeCancellationDeadline() {
         assertThat(Pricing.refundFor(2_000_000, true)).isEqualTo(2_000_000);
     }

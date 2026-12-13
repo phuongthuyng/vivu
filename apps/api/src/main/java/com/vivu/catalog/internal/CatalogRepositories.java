@@ -28,6 +28,9 @@ interface PropertyRepository extends JpaRepository<Property, UUID> {
     @Query("select p from Property p join fetch p.city where p.slug = :slug")
     Optional<Property> findBySlug(String slug);
 
+    @Query("select p from Property p join fetch p.city where p.id in :ids")
+    List<Property> findAllWithCity(Collection<UUID> ids);
+
     @Query("select p from Property p join fetch p.city where p.ownerId = :ownerId order by p.name")
     List<Property> findByOwnerId(UUID ownerId);
 }

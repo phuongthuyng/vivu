@@ -6,8 +6,14 @@
   "description": "Vivu design tokens (color, spacing and radius).",
   "exports": {
     ".": "./src/tokens.ts",
-    "./theme.css": "./src/theme.css"
+    "./icons": "./src/icons.ts",
+    "./theme.css": "./src/theme.css",
+    "./assets/*": "./assets/*"
   },
-  "scripts": { "typecheck": "tsc --noEmit" },
-  "devDependencies": { "typescript": "^5" }
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
 }

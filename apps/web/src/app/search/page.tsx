@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PropertyCard } from "@/components/property-card";
+import { SearchFilters } from "@/components/search-filters";
+import { favoriteIds } from "@/lib/favorites";
 import { SearchForm } from "@/components/search-form";
 import { api, ApiError, unwrap } from "@/lib/api";
 import { first, shortDate, vnDatePlus } from "@/lib/format";
@@ -34,15 +36,22 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
   const guests = first(sp.guests) || "2";
   const sort = (first(sp.sort) as (typeof SORTS)[number][0]) || "RECOMMENDED";
 
-  const [cities, result] = await Promise.all([
+  const list = (k: string) => (Array.isArray(sp[k]) ? (sp[k] as string[]) : sp[k] ? [sp[k] as string] : []);
+  const num = (k: string) => (first(sp[k]) ? Number(first(sp[k])) : undefined);
+  const filters = { minPrice: num("minPrice"), maxPrice: num("maxPrice"), minStars: num("minStars"), amenities: list("amenities"), types: list("types") };
+  const [cities, saved, result] = await Promise.all([
     api.GET("/api/v1/catalog/cities").then(unwrap).catch(() => []),
+    favoriteIds(),
     api
-      .GET("/api/v1/catalog/properties", { params: { query: { city, checkIn, checkOut, guests: Number(guests), sort } } })
+      .GET("/api/v1/catalog/properties", { params: { query: { city, checkIn, checkOut, guests: Number(guests), sort, ...filters } } })
       .then(unwrap)
       .catch((e: unknown) => (e instanceof ApiError ? e : new ApiError({ status: 503, code: "API_UNAVAILABLE", detail: "Không kết nối được máy chủ" }))),
   ]);
 
   const base = new URLSearchParams({ ...(city ? { city } : {}), checkIn, checkOut, guests });
+  const current = new URLSearchParams(base);
+  if (sort !== "RECOMMENDED") current.set("sort", sort);
+  Object.entries(filters).forEach(([k, v]) => (Array.isArray(v) ? v.forEach((x) => current.append(k, x)) : v != null && current.set(k, String(v))));
   const cityName = cities.find((c) => c.slug === city)?.name ?? "mọi điểm đến";
 
   return (
@@ -65,7 +74,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
               {SORTS.map(([value, label]) => (
                 <Link
                   key={value}
-                  href={`/search?${base}&sort=${value}`}
+                  href={`/search?${(() => { const p = new URLSearchParams(current); p.set("sort", value); return p; })()}`}
                   className={`rounded-control border px-3 py-2 text-sm font-medium ${sort === value ? "border-brand bg-brand text-white" : "border-line bg-surface"}`}
                 >
                   {label}
@@ -73,6 +82,9 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
               ))}
             </div>
           </div>
+          <div className="grid gap-6 md:grid-cols-[260px_1fr]">
+          <SearchFilters params={current} />
+          <div>
           {(result.items ?? []).length === 0 ? (
             <div className="rounded-card border border-dashed border-line-strong bg-surface p-10 text-center">
               <p className="text-lg font-semibold">Không còn phòng phù hợp</p>
@@ -81,10 +93,12 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
           ) : (
             <div className="flex flex-col gap-4">
               {(result.items ?? []).map((p) => (
-                <PropertyCard key={p.id} p={p} query={base.toString()} nights={result.nights} />
+                <PropertyCard key={p.id} p={p} query={base.toString()} nights={result.nights} saved={saved.has(p.id!)} returnTo={`/search?${current}`} />
               ))}
             </div>
           )}
+          </div>
+          </div>
         </>
       )}
     </>

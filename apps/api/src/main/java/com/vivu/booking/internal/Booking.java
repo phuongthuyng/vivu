@@ -39,6 +39,8 @@ class Booking {
     private String guestPhone;
     private String specialRequests;
     private long subtotal;
+    private String voucherCode;
+    private long discount;
     private long taxes;
     private long total;
     private String currency;
@@ -59,7 +61,7 @@ class Booking {
     }
 
     Booking(Draft d) {
-        this.id = UUID.randomUUID();
+        this.id = d.id();
         this.code = d.code();
         this.userId = d.userId();
         this.idempotencyKey = d.idempotencyKey();
@@ -76,6 +78,8 @@ class Booking {
         this.guestPhone = d.guestPhone();
         this.specialRequests = d.specialRequests();
         this.subtotal = d.price().subtotal();
+        this.voucherCode = d.voucherCode();
+        this.discount = d.price().discount();
         this.taxes = d.price().taxes();
         this.total = d.price().total();
         this.currency = "VND";
@@ -86,7 +90,7 @@ class Booking {
         this.createdAt = d.now();
     }
 
-    record Draft(String code, UUID userId, String idempotencyKey, UUID propertyId, UUID roomTypeId,
+    record Draft(UUID id, String voucherCode, String code, UUID userId, String idempotencyKey, UUID propertyId, UUID roomTypeId,
                  String propertyName, String roomTypeName, LocalDate checkIn, LocalDate checkOut, int rooms,
                  int guests, String guestName, String guestEmail, String guestPhone, String specialRequests,
                  Pricing.Price price, UUID holdId, Instant expiresAt, Instant freeCancellationUntil, Instant now) {
@@ -145,6 +149,8 @@ class Booking {
     String getGuestPhone() { return guestPhone; }
     String getSpecialRequests() { return specialRequests; }
     long getSubtotal() { return subtotal; }
+    String getVoucherCode() { return voucherCode; }
+    long getDiscount() { return discount; }
     long getTaxes() { return taxes; }
     long getTotal() { return total; }
     String getCurrency() { return currency; }
