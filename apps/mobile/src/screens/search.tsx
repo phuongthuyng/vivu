@@ -14,12 +14,12 @@ const SORTS = [
   ['RATING', 'Đánh giá cao'],
 ] as const;
 
-export function Search({ city, checkIn, checkOut, guests }: { city?: string; checkIn: string; checkOut: string; guests: number }) {
+export function Search({ city, checkIn, checkOut, guests, types }: { city?: string; checkIn: string; checkOut: string; guests: number; types?: string }) {
   const [sort, setSort] = useState<(typeof SORTS)[number][0]>('RECOMMENDED');
   const q = useQuery({
-    queryKey: ['search', city, checkIn, checkOut, guests, sort],
+    queryKey: ['search', city, checkIn, checkOut, guests, sort, types],
     queryFn: () =>
-      publicApi.GET('/api/v1/catalog/properties', { params: { query: { city, checkIn, checkOut, guests, sort } } }).then(unwrap),
+      publicApi.GET('/api/v1/catalog/properties', { params: { query: { city, checkIn, checkOut, guests, sort, ...(types ? { types: [types] } : {}) } } }).then(unwrap),
   });
   const items = q.data?.items ?? [];
   return (

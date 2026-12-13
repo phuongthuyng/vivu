@@ -51,9 +51,26 @@ function CheckoutForm({ hotel, user, roomTypeId, checkIn, checkOut, guests }: Pr
   const [error, setError] = useState<string>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const [voucherInput, setVoucherInput] = useState('');
+  const [voucher, setVoucher] = useState<{ code: string; title: string; discount: number }>();
+  const [voucherError, setVoucherError] = useState<string>();
   const room = (hotel.rooms ?? []).find((r) => r.id === roomTypeId);
   const subtotal = room?.totalPrice ?? 0;
-  const taxes = Math.round(subtotal * 0.1);
+  const discount = voucher?.discount ?? 0;
+  const taxes = Math.round((subtotal - discount) * 0.1);
+  const total = subtotal - discount + taxes;
+
+  async function applyVoucher() {
+    setVoucherError(undefined);
+    const code = voucherInput.trim().toUpperCase();
+    if (!code) return;
+    const r = await api.GET('/api/v1/vouchers/quote', { params: { query: { code, product: 'HOTEL', amount: subtotal } } });
+    if (r.data) setVoucher({ code: r.data.code!, title: r.data.title!, discount: r.data.discount ?? 0 });
+    else {
+      setVoucher(undefined);
+      setVoucherError((r as { error?: { detail?: string } }).error?.detail ?? 'Mã không hợp lệ');
+    }
+  }
 
   async function pay() {
     setBusy(true);
@@ -63,7 +80,7 @@ function CheckoutForm({ hotel, user, roomTypeId, checkIn, checkOut, guests }: Pr
     try {
       const created = await api.POST('/api/v1/bookings', {
         params: { header: { 'Idempotency-Key': idempotencyKey.current } },
-        body: { roomTypeId, checkIn, checkOut, rooms: 1, guests, guest: { fullName, email, phone } },
+        body: { roomTypeId, checkIn, checkOut, rooms: 1, guests, guest: { fullName, email, phone }, ...(voucher ? { voucherCode: voucher.code } : {}) },
       });
       if (!created.data) {
         const p = created.error as { detail?: string; errors?: Record<string, string> } | undefined;
@@ -94,8 +111,20 @@ function CheckoutForm({ hotel, user, roomTypeId, checkIn, checkOut, guests }: Pr
         <Text style={styles.muted}>{shortDay(checkIn)} → {shortDay(checkOut)}</Text>
         <View style={styles.line} />
         <Row label="Giá phòng" value={vnd(subtotal)} />
+        {discount > 0 ? <Row label={`Mã ${voucher?.code}`} value={`−${vnd(discount)}`} /> : null}
         <Row label="Thuế & phí (10%)" value={vnd(taxes)} />
-        <Row label="Tổng cộng" value={vnd(subtotal + taxes)} strong />
+        <Row label="Tổng cộng" value={vnd(total)} strong />
+      </Card>
+      <Card style={{ gap: 8 }}>
+        <Text style={styles.h}>Mã giảm giá</Text>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
+          <View style={{ flex: 1 }}>
+            <Field label="Nhập mã (VD: VIVU50)" value={voucherInput} onChangeText={setVoucherInput} autoCapitalize="characters" />
+          </View>
+          <Button title="Áp dụng" variant="secondary" onPress={applyVoucher} style={{ paddingVertical: 12 }} />
+        </View>
+        {voucherError ? <Text style={{ color: C.inkDanger, fontSize: 13 }}>{voucherError}</Text> : null}
+        {voucher ? <Text style={{ color: C.inkSuccess, fontSize: 13 }}>✓ {voucher.title}</Text> : null}
       </Card>
       <Card style={{ gap: 12 }}>
         <Text style={styles.h}>Thông tin người nhận phòng</Text>
@@ -105,7 +134,7 @@ function CheckoutForm({ hotel, user, roomTypeId, checkIn, checkOut, guests }: Pr
       </Card>
       <Message tone="info">Thanh toán qua Vivu Pay (sandbox): phòng được giữ 15 phút, không trừ tiền thật.</Message>
       {error ? <Message>{error}</Message> : null}
-      <Button title={`Thanh toán ${vnd(subtotal + taxes)}`} variant="accent" onPress={pay} loading={busy} disabled={!room?.available} />
+      <Button title={`Thanh toán ${vnd(total)}`} variant="accent" onPress={pay} loading={busy} disabled={!room?.available} />
     </ScrollView>
   );
 }

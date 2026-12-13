@@ -10,9 +10,11 @@ transactions and ops cost without benefit. Rationale: [ADR-0001](adr/0001-modula
 | Module | Responsibility | Public API | Publishes | Depends on |
 |---|---|---|---|---|
 | `identity` | Accounts, roles, JWT, refresh-token rotation, HTTP security config | `Role` | – | shared |
-| `catalog` | Cities, properties, room types; search & detail | `CatalogApi` | – | inventory |
+| `catalog` | Cities, properties, room types; search (price, stars, type, amenity filters) & detail | `CatalogApi` | – | inventory |
 | `inventory` | Per-night allotment & price, holds | `InventoryApi`, `RoomUnavailableException` | – | shared |
-| `booking` | Booking aggregate & state machine | `BookingQueries`, `BookingStatus` | `BookingConfirmed`, `BookingCancelled` | catalog, inventory, payment |
+| `booking` | Booking aggregate & state machine, voucher discount before tax | `BookingQueries`, `BookingStatus` | `BookingConfirmed`, `BookingCancelled` | catalog, inventory, payment, promotion |
+| `promotion` | Vouchers: quote, atomic redemption in the caller's transaction, once per customer, give-back on cancel | `PromotionApi` | – | shared |
+| `favorite` | Saved properties per customer | – | – | catalog |
 | `payment` | Payment sessions, gateways (Sandbox, VNPay), webhooks, refunds; routes outcomes by `ProductType` | `PaymentApi`, `PaymentMethod`, `ProductType` | `PaymentSucceeded`, `PaymentFailed` | shared |
 | `transport` | Bus & train trips, seat maps, seat-level holds, ticket orders | `TransportKind` | `TicketConfirmed` | payment |
 | `flight` | Flight search, re-price, PNR hold, ticketing via `FlightSupplier` (GDS simulator) | – | `FlightTicketed` | payment |
