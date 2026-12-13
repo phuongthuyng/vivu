@@ -2,8 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Cover } from "@/components/cover";
+import { FavoriteButton } from "@/components/favorite-button";
+import { Icon } from "@/components/icon";
+import { favoriteIds } from "@/lib/favorites";
+import type { IconName } from "@vivu/design-tokens/icons";
 import { api, ApiError, unwrap } from "@/lib/api";
 import { AMENITY_LABELS, first, PROPERTY_TYPE_LABELS, shortDate, vnd, vnDatePlus } from "@/lib/format";
+
+const AMENITY_ICONS: Record<string, IconName> = { WIFI: "wifi", POOL: "pool", BREAKFAST: "coffee", AIRPORT_SHUTTLE: "bus", SPA: "sun", AIR_CONDITIONING: "sun" };
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -26,6 +32,7 @@ async function HotelDetail({ params, searchParams }: Props) {
   const checkOut = first(sp.checkOut) || vnDatePlus(16);
   const guests = first(sp.guests) || "2";
 
+  const saved = await favoriteIds();
   let p;
   try {
     p = await api.GET("/api/v1/catalog/properties/{slug}", { params: { path: { slug }, query: { checkIn, checkOut } } }).then(unwrap);
@@ -49,7 +56,7 @@ async function HotelDetail({ params, searchParams }: Props) {
             {p.starRating ? <span className="text-rating">{"★".repeat(p.starRating)}</span> : null}
           </div>
           <h1 className="mt-1 text-3xl font-extrabold">{p.name}</h1>
-          <p className="text-ink-secondary">{p.address}</p>
+          <p className="mt-1 flex items-center gap-1 text-ink-secondary"><Icon name="pin" size={18} className="text-ink-brand" />{p.address}</p>
         </div>
         <div className="flex items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
           <span className="rounded-lg bg-brand px-2.5 py-1.5 text-lg font-bold text-white">{p.reviewScore ?? "–"}</span>
@@ -60,12 +67,16 @@ async function HotelDetail({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <div className="grid h-80 grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-card">
-        <Cover scene={p.coverImage} label={p.name} className="col-span-2 row-span-2" />
-        <Cover scene="hotel-room" className="" />
-        <Cover scene="resort-pool" className="" />
-        <Cover scene={p.citySlug} className="" />
-        <Cover scene="hotel-room" className="" />
+      <div className="relative grid h-96 grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-card">
+        <div className="col-span-2 row-span-2 overflow-hidden"><Cover scene={p.coverImage} label={p.name} priority /></div>
+        <div className="overflow-hidden"><Cover scene="hotel-room" /></div>
+        <div className="overflow-hidden"><Cover scene="resort-pool" /></div>
+        <div className="overflow-hidden"><Cover scene={p.citySlug} /></div>
+        <div className="relative overflow-hidden">
+          <Cover scene="hotel-room" />
+          <span className="absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1 text-xs font-semibold text-white">Xem 24 ảnh</span>
+        </div>
+        <FavoriteButton propertyId={p.id!} saved={saved.has(p.id!)} returnTo={`/hotels/${p.slug}`} className="absolute right-4 top-4" />
       </div>
 
       <section className="grid gap-6 md:grid-cols-[1fr_320px]">
@@ -75,8 +86,9 @@ async function HotelDetail({ params, searchParams }: Props) {
           <h3 className="mb-2 mt-5 font-semibold">Tiện ích</h3>
           <div className="flex flex-wrap gap-2">
             {(p.amenities ?? []).map((a) => (
-              <span key={a} className="rounded-full bg-brand-subtle px-3 py-1 text-sm text-ink-brand">
-                ✓ {AMENITY_LABELS[a] ?? a}
+              <span key={a} className="flex items-center gap-2 rounded-control bg-surface-alt px-3 py-2 text-sm">
+                <Icon name={AMENITY_ICONS[a] ?? "check"} size={18} className="text-ink-brand" />
+                {AMENITY_LABELS[a] ?? a}
               </span>
             ))}
           </div>

@@ -11,11 +11,13 @@ import com.vivu.shared.error.ApiException;
 import com.vivu.shared.time.StayDates;
 import java.text.Collator;
 import java.text.Normalizer;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -52,7 +54,26 @@ class CatalogService implements CatalogApi {
      * Search is done in memory after a single DB query per table. That is fine for thousands of properties;
      * docs/roadmap.md describes moving to OpenSearch once the catalogue grows.
      */
+    /** Optional search filters (all nullable). Nightly price filters apply to the live price when dates are given. */
+    record Filters(Long minPrice, Long maxPrice, Integer minStars, Set<String> amenities, Set<String> types) {
+        static final Filters NONE = new Filters(null, null, null, Set.of(), Set.of());
+
+        boolean accepts(PropertyCard c) {
+            Long price = c.nightlyPriceFrom();
+            return (minPrice == null || (price != null && price >= minPrice))
+                    && (maxPrice == null || (price != null && price <= maxPrice))
+                    && (minStars == null || (c.starRating() != null && c.starRating() >= minStars))
+                    && (amenities.isEmpty() || c.amenities().containsAll(amenities))
+                    && (types.isEmpty() || types.contains(c.propertyType()));
+        }
+    }
+
     SearchResponse search(String city, String text, StayDates dates, int guests, int rooms, Sort sort, int page, int size) {
+        return search(city, text, dates, guests, rooms, sort, page, size, Filters.NONE);
+    }
+
+    SearchResponse search(String city, String text, StayDates dates, int guests, int rooms, Sort sort, int page, int size,
+                          Filters filters) {
         List<Property> found = properties.search(city == null || city.isBlank() ? "%" : city,
                 "%" + normalize(text) + "%");
         Map<UUID, List<RoomType>> roomsByProperty = roomTypes.findByPropertyIdIn(
@@ -65,6 +86,7 @@ class CatalogService implements CatalogApi {
         List<PropertyCard> cards = found.stream()
                 .map(p -> card(p, roomsByProperty.getOrDefault(p.getId(), List.of()), quotes, dates, guests, rooms))
                 .filter(c -> dates == null || Boolean.TRUE.equals(c.available()))
+                .filter(filters::accepts)
                 .sorted(comparator(sort))
                 .toList();
         int from = Math.min(page * size, cards.size());
@@ -94,6 +116,19 @@ class CatalogService implements CatalogApi {
                 p.getLongitude(), p.getCoverImage(), p.getReviewScore(), p.getReviewCount(),
                 p.getAmenities().stream().sorted().toList(), p.getCheckInTime(), p.getCheckOutTime(),
                 p.getFreeCancellationHours(), offers);
+    }
+
+    @Override
+    public List<PropertyCardView> findCards(Collection<UUID> propertyIds) {
+        if (propertyIds.isEmpty()) {
+            return List.of();
+        }
+        List<Property> found = properties.findAllWithCity(propertyIds);
+        Map<UUID, Long> minBase = roomTypes.findByPropertyIdIn(propertyIds).stream()
+                .collect(Collectors.toMap(RoomType::getPropertyId, RoomType::getBasePrice, Math::min));
+        return found.stream().map(p -> new PropertyCardView(p.getId(), p.getSlug(), p.getName(), p.getCity().getName(),
+                p.getCoverImage(), p.getStarRating() == null ? 0 : p.getStarRating(), p.getReviewScore(), p.getReviewCount(),
+                minBase.get(p.getId()))).toList();
     }
 
     @Override

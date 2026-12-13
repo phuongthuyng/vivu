@@ -58,6 +58,10 @@ public final class ApiClient {
                 .PUT(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body))).build());
     }
 
+    public Response delete(String path, String token) {
+        return send(request(path, token).DELETE().build());
+    }
+
     public Response postForm(String path) {
         return send(request(path, null).POST(HttpRequest.BodyPublishers.noBody()).build());
     }

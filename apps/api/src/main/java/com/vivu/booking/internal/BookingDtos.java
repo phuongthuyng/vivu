@@ -27,7 +27,8 @@ final class BookingDtos {
             @Min(1) @Max(10) int rooms,
             @Min(1) @Max(30) int guests,
             @NotNull @Valid Guest guest,
-            @Size(max = 500) String specialRequests) {
+            @Size(max = 500) String specialRequests,
+            @Size(max = 20) String voucherCode) {
     }
 
     record Guest(
@@ -48,7 +49,8 @@ final class BookingDtos {
     record BookingResponse(UUID id, String code, BookingStatus status, UUID propertyId, String propertyName,
                            UUID roomTypeId, String roomTypeName, LocalDate checkIn, LocalDate checkOut, int nights,
                            int rooms, int guests, String guestName, String guestEmail, String guestPhone,
-                           String specialRequests, long subtotal, long taxes, long total, String currency,
+                           String specialRequests, long subtotal, String voucherCode, long discount, long taxes,
+                           long total, String currency,
                            Instant expiresAt, Instant freeCancellationUntil, Instant createdAt, Instant confirmedAt,
                            Instant cancelledAt, String cancellationReason, Long refundAmount) {
 
@@ -56,7 +58,7 @@ final class BookingDtos {
             return new BookingResponse(b.getId(), b.getCode(), b.getStatus(), b.getPropertyId(), b.getPropertyName(),
                     b.getRoomTypeId(), b.getRoomTypeName(), b.getCheckIn(), b.getCheckOut(), b.nights(), b.getRooms(),
                     b.getGuests(), b.getGuestName(), b.getGuestEmail(), b.getGuestPhone(), b.getSpecialRequests(),
-                    b.getSubtotal(), b.getTaxes(), b.getTotal(), b.getCurrency(), b.getExpiresAt(),
+                    b.getSubtotal(), b.getVoucherCode(), b.getDiscount(), b.getTaxes(), b.getTotal(), b.getCurrency(), b.getExpiresAt(),
                     b.getFreeCancellationUntil(), b.getCreatedAt(), b.getConfirmedAt(), b.getCancelledAt(),
                     b.getCancellationReason(), b.getRefundAmount());
         }

@@ -103,6 +103,54 @@
         }
       }
     },
+    "/api/v1/favorites/{propertyId}": {
+      "put": {
+        "tags": [
+          "Favorites"
+        ],
+        "summary": "Save a property (idempotent)",
+        "operationId": "add",
+        "parameters": [
+          {
+            "name": "propertyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Favorites"
+        ],
+        "summary": "Remove a saved property (idempotent)",
+        "operationId": "remove",
+        "parameters": [
+          {
+            "name": "propertyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/transport/orders": {
       "get": {
         "tags": [
@@ -688,6 +736,79 @@
         }
       }
     },
+    "/api/v1/vouchers": {
+      "get": {
+        "tags": [
+          "Vouchers"
+        ],
+        "summary": "Currently valid public vouchers (Figma 48 · Ví voucher, W14 · Ưu đãi)",
+        "operationId": "active",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VoucherView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vouchers/quote": {
+      "get": {
+        "tags": [
+          "Vouchers"
+        ],
+        "summary": "Check a code for an amount and get the discount (does not use the code)",
+        "operationId": "quote",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "HOTEL"
+            }
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherQuote"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/transport/trips": {
       "get": {
         "tags": [
@@ -1146,6 +1267,55 @@
         }
       }
     },
+    "/api/v1/favorites": {
+      "get": {
+        "tags": [
+          "Favorites"
+        ],
+        "summary": "Saved properties, newest first",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PropertyCardView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/favorites/ids": {
+      "get": {
+        "tags": [
+          "Favorites"
+        ],
+        "summary": "Ids of saved properties (to render heart states)",
+        "operationId": "ids",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/properties": {
       "get": {
         "tags": [
@@ -1241,6 +1411,57 @@
               "type": "integer",
               "format": "int32",
               "default": 20
+            }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "minStars",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "amenities",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          },
+          {
+            "name": "types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
             }
           }
         ],
@@ -1853,6 +2074,11 @@
             "type": "string",
             "maxLength": 500,
             "minLength": 0
+          },
+          "voucherCode": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 0
           }
         },
         "required": [
@@ -1954,6 +2180,13 @@
             "type": "string"
           },
           "subtotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "voucherCode": {
+            "type": "string"
+          },
+          "discount": {
             "type": "integer",
             "format": "int64"
           },
@@ -2152,6 +2385,57 @@
           "email",
           "password"
         ]
+      },
+      "VoucherView": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "discountType": {
+            "type": "string"
+          },
+          "discountValue": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxDiscount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "minOrder": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VoucherQuote": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "discount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "TripSummary": {
         "type": "object",
@@ -2585,6 +2869,42 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "PropertyCardView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "coverImage": {
+            "type": "string"
+          },
+          "starRating": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reviewScore": {
+            "type": "number"
+          },
+          "reviewCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "priceFrom": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },

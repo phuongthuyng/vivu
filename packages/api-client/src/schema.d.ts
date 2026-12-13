@@ -22,6 +22,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/favorites/{propertyId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a property (idempotent) */
+        put: operations["add"];
+        post?: never;
+        /** Remove a saved property (idempotent) */
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/orders": {
         parameters: {
             query?: never;
@@ -265,6 +283,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Currently valid public vouchers (Figma 48 · Ví voucher, W14 · Ưu đãi) */
+        get: operations["active"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check a code for an amount and get the discount (does not use the code) */
+        get: operations["quote"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transport/trips": {
         parameters: {
             query?: never;
@@ -474,6 +526,40 @@ export interface paths {
             cookie?: never;
         };
         get: operations["airports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saved properties, newest first */
+        get: operations["list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/favorites/ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ids of saved properties (to render heart states) */
+        get: operations["ids"];
         put?: never;
         post?: never;
         delete?: never;
@@ -717,6 +803,7 @@ export interface components {
             guests?: number;
             guest: components["schemas"]["Guest"];
             specialRequests?: string;
+            voucherCode?: string;
         };
         Guest: {
             fullName: string;
@@ -752,6 +839,9 @@ export interface components {
             specialRequests?: string;
             /** Format: int64 */
             subtotal?: number;
+            voucherCode?: string;
+            /** Format: int64 */
+            discount?: number;
             /** Format: int64 */
             taxes?: number;
             /** Format: int64 */
@@ -816,6 +906,27 @@ export interface components {
             /** Format: email */
             email: string;
             password: string;
+        };
+        VoucherView: {
+            code?: string;
+            title?: string;
+            description?: string;
+            product?: string;
+            discountType?: string;
+            /** Format: int64 */
+            discountValue?: number;
+            /** Format: int64 */
+            maxDiscount?: number;
+            /** Format: int64 */
+            minOrder?: number;
+            /** Format: date-time */
+            validTo?: string;
+        };
+        VoucherQuote: {
+            code?: string;
+            title?: string;
+            /** Format: int64 */
+            discount?: number;
         };
         TripSummary: {
             /** Format: uuid */
@@ -991,6 +1102,21 @@ export interface components {
             city?: string;
             name?: string;
         };
+        PropertyCardView: {
+            /** Format: uuid */
+            id?: string;
+            slug?: string;
+            name?: string;
+            city?: string;
+            coverImage?: string;
+            /** Format: int32 */
+            starRating?: number;
+            reviewScore?: number;
+            /** Format: int32 */
+            reviewCount?: number;
+            /** Format: int64 */
+            priceFrom?: number;
+        };
         PropertyCard: {
             /** Format: uuid */
             id?: string;
@@ -1146,6 +1272,46 @@ export interface operations {
                 "application/json": components["schemas"]["RateUpdate"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                propertyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                propertyId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {
@@ -1565,6 +1731,50 @@ export interface operations {
             };
         };
     };
+    active: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VoucherView"][];
+                };
+            };
+        };
+    };
+    quote: {
+        parameters: {
+            query: {
+                code: string;
+                product?: string;
+                amount: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VoucherQuote"];
+                };
+            };
+        };
+    };
     search: {
         parameters: {
             query: {
@@ -1854,6 +2064,46 @@ export interface operations {
             };
         };
     };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PropertyCardView"][];
+                };
+            };
+        };
+    };
+    ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string[];
+                };
+            };
+        };
+    };
     search_2: {
         parameters: {
             query?: {
@@ -1866,6 +2116,11 @@ export interface operations {
                 sort?: "RECOMMENDED" | "PRICE_ASC" | "PRICE_DESC" | "RATING";
                 page?: number;
                 size?: number;
+                minPrice?: number;
+                maxPrice?: number;
+                minStars?: number;
+                amenities?: string[];
+                types?: string[];
             };
             header?: never;
             path?: never;

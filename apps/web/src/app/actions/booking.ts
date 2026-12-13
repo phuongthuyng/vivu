@@ -35,6 +35,7 @@ export async function bookAndPay(_: BookingFormState, form: FormData): Promise<B
         phone: String(form.get("phone") ?? ""),
       },
       specialRequests: String(form.get("specialRequests") ?? "") || undefined,
+      voucherCode: String(form.get("voucherCode") ?? "") || undefined,
     },
   });
   if (created.response.status === 401) redirect(`/auth/refresh?next=${encodeURIComponent(returnTo)}`);
